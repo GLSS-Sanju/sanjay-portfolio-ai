@@ -63,7 +63,24 @@ app.config['MAX_CONTENT_LENGTH'] = 1 * 1024 * 1024  # 1 MB max request body
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_SECURE'] = IS_PRODUCTION
-app.config['SECRET_KEY'] = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32).hex()
+
+def _resolve_secret_key():
+    explicit = os.environ.get("FLASK_SECRET_KEY", "").strip()
+    if explicit:
+        return explicit
+    # Derive a consistent secret across Vercel serverless instances from configured secret env vars
+    seed_parts = [
+        os.environ.get("ADMIN_PASSWORD_HASH", "").strip(),
+        os.environ.get("ADMIN_PASSWORD", "").strip(),
+        os.environ.get("ENCRYPTION_KEY", "").strip(),
+        os.environ.get("ADMIN_USERNAME", "").strip(),
+    ]
+    seed = "|".join(p for p in seed_parts if p)
+    if seed:
+        return hashlib.sha256(("sanjay-session:" + seed).encode("utf-8")).hexdigest()
+    return os.urandom(32).hex()
+
+app.config['SECRET_KEY'] = _resolve_secret_key()
 
 # ----------------- DATABASE CONFIGURATION -----------------
 # Setup database URL (MySQL with local SQLite fallback)
@@ -365,15 +382,24 @@ def require_admin_auth(fn):
         return fn(*args, **kwargs)
     return wrapper
 
+def _clean_env(name):
+    val = os.environ.get(name, "").strip()
+    if len(val) >= 2 and ((val[0] == val[-1] == '"') or (val[0] == val[-1] == "'")):
+        val = val[1:-1].strip()
+    return val
+
 def _verify_admin_credentials(username, password):
-    expected_user = os.environ.get("ADMIN_USERNAME", "")
-    expected_hash = os.environ.get("ADMIN_PASSWORD_HASH", "")
-    expected_plain = os.environ.get("ADMIN_PASSWORD", "")
+    expected_user = _clean_env("ADMIN_USERNAME")
+    expected_hash = _clean_env("ADMIN_PASSWORD_HASH")
+    expected_plain = _clean_env("ADMIN_PASSWORD")
     if not expected_user or (not expected_hash and not expected_plain):
-        return False, "Admin credentials are not configured in backend/.env or environment variables."
+        return False, "Admin credentials are not configured in Vercel Environment Variables (or backend/.env)."
     user_ok = hmac.compare_digest(username or "", expected_user)
     if expected_hash:
-        pass_ok = check_password_hash(expected_hash, password or "")
+        try:
+            pass_ok = check_password_hash(expected_hash, password or "")
+        except Exception:
+            return False, "ADMIN_PASSWORD_HASH format is invalid in environment variables."
     else:
         pass_ok = hmac.compare_digest(password or "", expected_plain)
     return (user_ok and pass_ok), ""
@@ -1405,6 +1431,11 @@ def serve_admin_console():
 
 @app.route("/api/admin/login", methods=["POST"])
 def admin_login():
+    if not _clean_env("ADMIN_USERNAME") or (not _clean_env("ADMIN_PASSWORD_HASH") and not _clean_env("ADMIN_PASSWORD")):
+        return jsonify({
+            "status": "error",
+            "message": "Admin credentials are not configured in Vercel Environment Variables (or backend/.env)."
+        }), 503
     ip = get_client_ip()
     if not login_limiter.check(ip):
         return jsonify({"status": "error", "message": "Too many login attempts. Try again in 5 minutes."}), 429
