@@ -46,7 +46,8 @@ def run():
             # 1. Home, content rule & cookie consent
             page.goto(BASE, wait_until="domcontentloaded")
             ok("Home title loaded", "Sanjay" in page.title(), page.title())
-            ok("No /admin-console link on home", "/admin-console" not in page.content())
+            nav_footer_txt = (page.locator("header").inner_text() + " " + page.locator("footer").inner_text()).lower()
+            ok("No visible admin/login button in header or footer", "admin" not in nav_footer_txt and "login" not in nav_footer_txt)
             ok("No college/NSS/YFS text on home", BAD_CONTENT.search(page.inner_text("body")) is None)
 
             banner = page.locator("#cookie-consent-banner")
@@ -75,8 +76,14 @@ def run():
             resp404 = page.goto(BASE + "/nonexistent-route-check", wait_until="domcontentloaded")
             ok("Custom 404 page status", resp404.status == 404)
 
-            # 4. Admin console: show/hide password, autocomplete, login, stored XSS rendered safely, logout
-            page.goto(BASE + "/admin-console", wait_until="domcontentloaded")
+            # 4. Click orbiting lock planet icon around photo to open Admin Console
+            page.goto(BASE, wait_until="domcontentloaded")
+            page.wait_for_selector("#loader.hide", state="attached", timeout=5000)
+            lock_planet = page.locator('.orbit-wrap a.orbit-icon[href="/admin-console"]')
+            ok("Orbiting lock planet icon present around photo", lock_planet.count() == 1)
+            with page.expect_navigation(wait_until="domcontentloaded"):
+                lock_planet.click(force=True)
+            ok("Clicking orbiting lock opens /admin-console", "/admin-console" in page.url)
             ok("Admin dashboard hidden before login", not page.locator("#dash-view").is_visible())
             ok("Autocomplete attrs present", page.locator("#username").get_attribute("autocomplete") == "username")
 
