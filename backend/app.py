@@ -942,6 +942,10 @@ def index():
         }), 200
     return send_from_directory(FRONTEND_DIR, "index.html")
 
+@app.route("/favicon.ico")
+def serve_favicon():
+    return send_from_directory(os.path.join(FRONTEND_DIR, "assets"), "sanjay-logo.webp", mimetype="image/webp")
+
 @app.route("/sitemap.xml")
 def serve_sitemap():
     return send_from_directory(BASE_DIR, "sitemap.xml", mimetype="application/xml")
@@ -1358,8 +1362,10 @@ def admin_login():
     if not login_limiter.check(ip):
         return jsonify({"status": "error", "message": "Too many login attempts. Try again in 5 minutes."}), 429
     data = request.get_json(silent=True) or {}
-    username = sanitize_input(data.get("username", ""), max_len=100)
+    username = str(data.get("username", ""))[:100]
     password = str(data.get("password", ""))[:200]
+    if "\x00" in username or "\x00" in password or not username or not password:
+        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
     ok, err_msg = _verify_admin_credentials(username, password)
     if err_msg:
         return jsonify({"status": "error", "message": err_msg}), 503
@@ -1379,7 +1385,7 @@ def admin_logout():
 def admin_me():
     if session.get("admin_authenticated"):
         return jsonify({"authenticated": True, "user": session.get("admin_user", "admin")})
-    return jsonify({"authenticated": False}), 401
+    return jsonify({"authenticated": False}), 200
 
 @app.route("/api/admin/dashboard", methods=["GET"])
 @require_admin_auth
