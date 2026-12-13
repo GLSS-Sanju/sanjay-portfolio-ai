@@ -73,6 +73,18 @@
         <div class="stat"><b id="s-sessions">0</b><span>Unique Chat Sessions</span></div>
         <div class="stat"><b id="s-qs">0</b><span>Tracked Questions</span></div>
         <div class="stat"><b id="s-consents">0</b><span>Accepted Cookie Logs</span></div>
+        <div class="stat"><b id="s-learned">0</b><span>Live Learned Items</span></div>
+        <div class="stat"><b id="s-nn" style="font-size:1.05rem;line-height:1.4;">—</b><span>Neural Network</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Live Learned Knowledge (Verified Owner Training)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time (UTC)</th><th>Question / Topic</th><th>Learned Answer</th></tr></thead>
+            <tbody id="tb-learned"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card">
@@ -136,6 +148,19 @@
       document.getElementById('s-sessions').textContent = data.stats.unique_sessions;
       document.getElementById('s-qs').textContent = data.stats.tracked_questions;
       document.getElementById('s-consents').textContent = data.stats.accepted_consents;
+      document.getElementById('s-learned').textContent = data.stats.learned_count || 0;
+      const nn = data.stats.neural_network || {};
+      document.getElementById('s-nn').textContent = nn.trained
+        ? `${nn.architecture} · loss ${nn.last_loss}`
+        : 'Not trained';
+
+      const tbLearned = document.getElementById('tb-learned');
+      tbLearned.innerHTML = '';
+      (data.learned || []).forEach(l => {
+        const tr = document.createElement('tr');
+        tr.append(cell(fmtTime(l.created_at)), cell(l.question), cell(l.answer));
+        tbLearned.appendChild(tr);
+      });
 
       const tbQs = document.getElementById('tb-qs');
       tbQs.innerHTML = '';

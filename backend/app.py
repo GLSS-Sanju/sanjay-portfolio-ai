@@ -236,6 +236,16 @@ class CookieConsentLog(db.Model):
     page = db.Column(db.String(120))
     timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
+
+class LearnedKnowledge(db.Model):
+    """Stores live Q&A/facts added by verified owner via name + secret code."""
+    __tablename__ = 'learned_knowledge'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    question = db.Column(db.String(255), nullable=False)
+    answer = db.Column(db.Text, nullable=False)
+    keywords = db.Column(db.String(255), default="")
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
 def optimize_profile_image():
     if os.environ.get("VERCEL"):
         # Root filesystem is read-only on Vercel serverless environment
@@ -371,6 +381,7 @@ agent_limiter = SimpleRateLimiter(limit=20, period=60)      # 20 agent messages 
 api_limiter = SimpleRateLimiter(limit=60, period=60)        # 60 read API requests per minute per IP
 global_limiter = SimpleRateLimiter(limit=120, period=60)    # 120 dynamic requests per minute per IP (DoS shield)
 login_limiter = SimpleRateLimiter(limit=5, period=300)      # 5 admin login attempts per 5 min per IP
+train_limiter = SimpleRateLimiter(limit=5, period=300)      # 5 failed live-training secret attempts per 5 min per IP
 consent_limiter = SimpleRateLimiter(limit=10, period=60)    # 10 consent writes per min per IP
 
 def require_admin_auth(fn):
@@ -613,9 +624,114 @@ KNOWLEDGE_BASE = {
     "why hire": "Sanjay brings strong problem-solving skills, hands-on experience in full-stack web and AI development, 86 certifications, a passion for clean code, and a proven track record of shipping production-ready software."
 }
 
-# ----------------- DYNAMIC KNOWLEDGE & LLM AGENT ENGINE -----------------
+# ----------------- DYNAMIC KNOWLEDGE & NEURAL NETWORK AGENT ENGINE -----------------
 _agent_knowledge_cache = None
 _agent_manifest_hash = None
+_neural_model = None
+
+def _get_neural_model(force_retrain=False):
+    global _neural_model
+    if _neural_model is not None and not force_retrain:
+        return _neural_model
+    try:
+        from neural_agent import NeuralAgentClassifier
+        from agent_dataset.build_dataset import WEIGHTS_PATH, load_compressed_dataset
+        nn = NeuralAgentClassifier()
+        learned_rows = []
+        try:
+            learned_rows = [
+                {"question": r.question, "answer": r.answer, "keywords": r.keywords or ""}
+                for r in LearnedKnowledge.query.order_by(LearnedKnowledge.id.asc()).all()
+            ]
+        except Exception:
+            learned_rows = []
+
+        # Fast-path: load pre-trained weights when no live learned rows exist and not forcing retrain
+        if not force_retrain and not learned_rows and os.path.exists(WEIGHTS_PATH):
+            if nn.load_weights(WEIGHTS_PATH):
+                _neural_model = nn
+                return _neural_model
+
+        ds = load_compressed_dataset(auto_update=True)
+        all_pairs = list(ds.get("qna", [])) + learned_rows
+        nn.train(all_pairs)
+        _neural_model = nn
+        return _neural_model
+    except Exception as e:
+        print(f"[NEURAL AGENT] Error initializing neural model: {e}")
+        return None
+
+def _verify_live_train_auth(raw_msg):
+    """Verify owner name + secret code against env vars using constant-time & scrypt checks."""
+    expected_name = _clean_env("TRAIN_OWNER_NAME")
+    expected_hash = _clean_env("TRAIN_SECRET_HASH")
+    if not expected_name or not expected_hash:
+        return False, "Live training secret is not configured in environment variables."
+
+    # Match name ('my name is Sanjay' or 'Sanjay')
+    name_match = re.search(r"\bmy\s+name\s+is\s+([a-zA-Z]{2,40})\b", raw_msg, re.IGNORECASE)
+    if not name_match:
+        return False, "Verification failed: say 'My name is Sanjay' with your secret code to train me live."
+    provided_name = name_match.group(1).strip()
+
+    # Extract secret code (explicit 'code 1234' / 'secret 1234' or 4-12 digit token)
+    code_match = re.search(r"(?:secret\s*code|secret|code)\s*[:=\-#]?\s*(\d{4,12})\b", raw_msg, re.IGNORECASE)
+    if not code_match:
+        # Also allow standalone 4-12 digit code after the name
+        after_name = raw_msg[name_match.end():]
+        code_match = re.search(r"\b(\d{4,12})\b", after_name)
+    if not code_match:
+        return False, "Verification failed: secret code missing."
+
+    provided_code = code_match.group(1)
+    name_ok = hmac.compare_digest(provided_name.lower(), expected_name.lower())
+    try:
+        code_ok = check_password_hash(expected_hash, provided_code)
+    except Exception:
+        code_ok = False
+
+    if not (name_ok and code_ok):
+        return False, "Verification failed: invalid name or secret code."
+    return True, provided_code
+
+def _strip_training_auth(raw_msg, verified_code):
+    """Remove owner name phrase and secret code so credentials are never stored in DB or logs."""
+    cleaned = re.sub(r"\bmy\s+name\s+is\s+[a-zA-Z]{2,40}\b[,.:;\s]*", " ", raw_msg, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b(?:secret\s*code|secret|code)\s*[:=\-#]?\s*" + re.escape(verified_code) + r"\b[,.:;\s]*", " ", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\b" + re.escape(verified_code) + r"\b[,.:;\s]*", " ", cleaned)
+    cleaned = re.sub(r"^\s*(?:please\s+)?(?:and\s+)?(?:take\s+(?:this\s+)?data\s+and\s+)?(?:auto(?:matically)?\s+)?(?:train(?:\s+the\s+model)?|learn|remember(?:\s+that)?)\s*[:,\-]*\s*", "", cleaned, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+def _parse_training_payload(payload_text):
+    """Parse either 'Question => Answer', 'Q: ... A: ...', or free-form fact into (question, answer, keywords)."""
+    text = sanitize_input(payload_text, max_len=1500)
+    if not text or len(text) < 4:
+        return None
+    if "=>" in text:
+        q, a = text.split("=>", 1)
+        q, a = q.strip(), a.strip()
+        if q and a:
+            return q[:250], a, " ".join(re.findall(r"[a-z0-9]+", q.lower())[:8])
+    qa_m = re.match(r"^(?:q|question)\s*[:\-]\s*(.+?)\s+(?:a|answer)\s*[:\-]\s*(.+)$", text, re.IGNORECASE)
+    if qa_m:
+        q, a = qa_m.group(1).strip(), qa_m.group(2).strip()
+        if q and a:
+            return q[:250], a, " ".join(re.findall(r"[a-z0-9]+", q.lower())[:8])
+    # Free-form fact: construct a searchable question from key terms
+    toks = [w for w in re.findall(r"[a-zA-Z0-9_]{3,}", text.lower()) if w not in ("this", "that", "with", "from", "have", "about", "sanjay")]
+    topic = " ".join(toks[:5]) if toks else "update"
+    q = f"What did Sanjay share about {topic}?"
+    return q[:250], text, " ".join(toks[:8])
+
+def _is_training_intent(raw_msg):
+    low = (raw_msg or "").lower()
+    if re.search(r"\bmy\s+name\s+is\b", low) and re.search(r"\b(?:train|learn|remember|secret|code)\b", low):
+        return True
+    if re.match(r"^\s*(?:train|learn|remember)\s*[:\-]", low):
+        return True
+    if "=>" in low and re.search(r"\b(?:train|learn)\b", low):
+        return True
+    return False
 
 def load_trained_knowledge():
     """
@@ -653,6 +769,14 @@ def load_trained_knowledge():
                     ans += f" — <a href='{html_mod.escape(live)}' target='_blank' rel='noopener noreferrer'>Link</a>"
                 tokens = [w.lower() for w in re.findall(r'\b[a-zA-Z0-9_]{3,}\b', title + ' ' + str(proj.get('repoName', '')))]
                 qna.append({'tokens': tokens, 'question': title, 'answer': ans})
+
+        # Add live-learned verified Q&A (newest take precedence)
+        try:
+            for lk in LearnedKnowledge.query.order_by(LearnedKnowledge.id.asc()).all():
+                tokens = [w.lower() for w in re.findall(r'\b[a-zA-Z0-9_]{3,}\b', lk.question + ' ' + (lk.keywords or ''))]
+                qna.append({'tokens': tokens, 'question': lk.question, 'answer': html_mod.escape(lk.answer), 'learned': True})
+        except Exception:
+            pass
 
         _agent_knowledge_cache = qna
         if os.path.exists(MANIFEST_PATH):
@@ -726,6 +850,20 @@ def get_fallback_reply(message, proj_count=117, cert_count=86):
     msg = message.lower().strip()
     qna = load_trained_knowledge()
 
+    # 0. Priority check on live-learned owner knowledge & high-confidence Neural Network match
+    for item in reversed(qna):
+        if item.get('learned'):
+            q_toks = set(item['tokens'])
+            m_toks = set(re.findall(r'\b[a-zA-Z0-9_]{3,}\b', msg))
+            if len(q_toks & m_toks) >= 2 or item['question'].lower() in msg:
+                return item['answer']
+
+    nn = _get_neural_model()
+    if nn is not None:
+        pred = nn.predict(message, min_confidence=0.62)
+        if pred:
+            return pred[0]
+
     # 1. Direct Intent Priority Matches
     if any(k in msg for k in ['education', 'college', 'bca', 'degree', 'semester', 'study', 'studies', 'school', 'sslc', 'puc']):
         return (
@@ -734,11 +872,12 @@ def get_fallback_reply(message, proj_count=117, cert_count=86):
             "Curriculum highlights: Software Engineering, Relational Database Management Systems (RDBMS), Data Structures &amp; Algorithms, Computer Networks, AI &amp; ML, and Python."
         )
 
-    if any(k in msg for k in ['intern', 'internship', 'experience', 'milano', 'oasis', 'work experience', 'company', 'job']):
+    if any(k in msg for k in ['intern', 'internship', 'experience', 'milano', 'oasis', 'abeyaantrix', 'work experience', 'company', 'job']):
         return (
             "Sanjay is currently working as an <strong>AI, ML &amp; Python Developer Intern at Milano Infotech</strong> "
             "(Aug 2026 – Present), developing smart AI agents, machine learning workflows, and full-stack Python platforms.<br>"
-            "He also completed a Web Development Internship at <strong>Oasis Infobyte</strong> (AICTE OIB-SIP Star Performer, Mar 2026)."
+            "He also completed a <strong>Graduate Trainee (Python with AI and ML)</strong> programme at <strong>Abeyaantrix Engineering Solutions</strong> (06/08/2026 – 10/10/2026) "
+            "and a Web Development Internship at <strong>Oasis Infobyte</strong> (AICTE OIB-SIP Star Performer, 05/02/2026 – 15/03/2026, ID: OIB/F1/IP353)."
         )
 
     if any(k in msg for k in ['contact', 'email', 'phone', 'reach', 'hire', 'call', 'whatsapp']):
@@ -1355,18 +1494,82 @@ def handle_contact():
 
 @app.route("/api/agent", methods=["POST"])
 def agent_chat():
+    global _agent_knowledge_cache
     # Rate Limiting (spoof-resistant IP extraction)
     ip = get_client_ip()
     if not agent_limiter.check(ip):
         return jsonify({"reply": "Rate limit exceeded. Please wait a moment before sending more messages."}), 429
 
     data = request.get_json(silent=True) or {}
-    message = sanitize_input(data.get("message", ""), max_len=1000)
+    message = sanitize_input(data.get("message", ""), max_len=1500)
     raw_session = sanitize_input(data.get("session_id", "default_session"), max_len=64)
     session_id = raw_session if re.match(r"^[a-zA-Z0-9_-]{1,64}$", raw_session) else "default_session"
 
     if not message:
         return jsonify({"reply": "Please send a message."}), 400
+
+    # Live Verified Training Flow (requires Name = Sanjay + Secret Code hash match)
+    if _is_training_intent(message):
+        if not train_limiter.check(ip):
+            return jsonify({"reply": "Too many verification attempts. Please try again in 5 minutes."}), 429
+        ok, info_or_code = _verify_live_train_auth(message)
+        if not ok:
+            return jsonify({"reply": info_or_code, "trained": False}), 403
+
+        clean_payload = _strip_training_auth(message, info_or_code)
+        parsed = _parse_training_payload(clean_payload)
+        if not parsed:
+            return jsonify({
+                "reply": "Verified as Sanjay, but no training content found. Example: 'My name is Sanjay, code <your_code>, train: Question => Answer'",
+                "trained": False
+            }), 400
+
+        q_text, a_text, kw_text = parsed
+        try:
+            entry = LearnedKnowledge(question=q_text, answer=a_text, keywords=kw_text)
+            db.session.add(entry)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"[LIVE TRAIN DB] Error saving learned knowledge: {e}")
+            return jsonify({"reply": "Verified, but failed to save training data."}), 500
+
+        # Refresh knowledge cache and retrain the Neural Network automatically
+        _agent_knowledge_cache = None
+        load_trained_knowledge()
+        nn = _get_neural_model(force_retrain=True)
+        nn_info = nn.stats() if nn else {}
+
+        # Also sync compressed dataset locally when filesystem is writable
+        if not os.environ.get("VERCEL"):
+            try:
+                from agent_dataset.build_dataset import build_dataset
+                build_dataset()
+            except Exception:
+                pass
+
+        # Save sanitized training audit log (never storing the secret code)
+        try:
+            conv = AgentConversation(
+                session_id=session_id,
+                user_message=f"[VERIFIED TRAIN] {q_text[:900]}",
+                agent_response=f"Trained neural network on: {q_text}"
+            )
+            db.session.add(conv)
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+
+        return jsonify({
+            "trained": True,
+            "question": q_text,
+            "neural_network": nn_info,
+            "reply": (
+                f"Verified as Sanjay! I learned this and automatically retrained my neural network "
+                f"({nn_info.get('architecture', 'MLP')}, classes: {nn_info.get('classes', 0)}, loss: {nn_info.get('last_loss', 0)}). "
+                f"You can ask me about it right now!"
+            )
+        }), 200
 
     try:
         proj_count = len(load_projects_data()) or 117
@@ -1472,6 +1675,8 @@ def admin_dashboard_data():
         chats = AgentConversation.query.order_by(AgentConversation.timestamp.desc()).limit(200).all()
         top_qs = AgentQuestionStat.query.order_by(AgentQuestionStat.hit_count.desc(), AgentQuestionStat.last_asked.desc()).limit(50).all()
         consents = CookieConsentLog.query.order_by(CookieConsentLog.timestamp.desc()).limit(200).all()
+        learned = LearnedKnowledge.query.order_by(LearnedKnowledge.created_at.desc()).limit(100).all()
+        nn = _get_neural_model()
         total_chats = AgentConversation.query.count()
         unique_sessions = len({c.session_id for c in chats})
         total_consents = CookieConsentLog.query.count()
@@ -1481,7 +1686,18 @@ def admin_dashboard_data():
                 "unique_sessions": unique_sessions,
                 "tracked_questions": AgentQuestionStat.query.count(),
                 "accepted_consents": total_consents,
+                "learned_count": LearnedKnowledge.query.count(),
+                "neural_network": nn.stats() if nn else {"trained": False},
             },
+            "learned": [
+                {
+                    "id": l.id,
+                    "question": l.question,
+                    "answer": l.answer,
+                    "created_at": l.created_at.isoformat() if l.created_at else "",
+                }
+                for l in learned
+            ],
             "chats": [
                 {
                     "id": c.id,

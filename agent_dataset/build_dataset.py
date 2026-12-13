@@ -17,6 +17,7 @@ from typing import Dict, Any, Tuple
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATASET_DIR = os.path.join(BASE_DIR, "agent_dataset")
 COMPRESSED_PATH = os.path.join(DATASET_DIR, "sanjay_dataset.json.gz")
+WEIGHTS_PATH = os.path.join(DATASET_DIR, "neural_weights.json.gz")
 MANIFEST_PATH = os.path.join(DATASET_DIR, "dataset_manifest.json")
 
 SOURCE_FILES = {
@@ -61,7 +62,7 @@ def _current_source_hashes() -> Dict[str, str]:
 
 
 def is_dataset_fresh() -> bool:
-    if not (os.path.exists(COMPRESSED_PATH) and os.path.exists(MANIFEST_PATH)):
+    if not (os.path.exists(COMPRESSED_PATH) and os.path.exists(MANIFEST_PATH) and os.path.exists(WEIGHTS_PATH)):
         return False
     try:
         manifest = _load_json(MANIFEST_PATH, {})
@@ -199,6 +200,21 @@ def build_dataset() -> Tuple[Dict[str, Any], Dict[str, Any]]:
     raw_size = len(raw_bytes)
     ratio = round((1 - compressed_size / raw_size) * 100, 1) if raw_size else 0.0
 
+    # Pre-train the lightweight neural network and store compressed weights
+    nn_stats = {"trained": False}
+    try:
+        import sys
+        backend_dir = os.path.join(BASE_DIR, "backend")
+        if backend_dir not in sys.path:
+            sys.path.insert(0, backend_dir)
+        from neural_agent import NeuralAgentClassifier
+        nn = NeuralAgentClassifier()
+        nn_stats = nn.train(qna)
+        nn.save_weights(WEIGHTS_PATH)
+        nn_stats["weights_bytes"] = os.path.getsize(WEIGHTS_PATH)
+    except Exception as e:
+        nn_stats = {"trained": False, "error": str(e)}
+
     manifest = {
         "schema_version": "1.0",
         "updated_at": dataset["generated_at"],
@@ -214,6 +230,7 @@ def build_dataset() -> Tuple[Dict[str, Any], Dict[str, Any]]:
             "hobbies": len(hobbies),
             "qna_pairs": len(qna),
         },
+        "neural_network": nn_stats,
         "source_hashes": _current_source_hashes(),
     }
 

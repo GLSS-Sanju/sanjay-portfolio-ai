@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-13T05:54:32.688079+00:00",
+  "updated_at": "2026-12-13T09:12:34.158762+00:00",
   "compressed_file": "agent_dataset/sanjay_dataset.json.gz",
   "raw_bytes": 122011,
   "compressed_bytes": 30923,
@@ -12,6 +12,16 @@
     "internships": 3,
     "hobbies": 10,
     "qna_pairs": 220
+  },
+  "neural_network": {
+    "trained": true,
+    "architecture": "MLP (327 -> 24 ReLU -> 184 Softmax)",
+    "vocab_size": 327,
+    "hidden_neurons": 24,
+    "classes": 184,
+    "epochs": 24,
+    "last_loss": 2.777,
+    "weights_bytes": 55643
   },
   "source_hashes": {
     "identity": "34c5e2bcc400d2512392a2d45ff0bd3c176aa7d4ce7441fceecadc110331c380",
