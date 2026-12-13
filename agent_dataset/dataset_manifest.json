@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-13T09:57:13.085393+00:00",
+  "updated_at": "2026-12-13T10:08:18.148575+00:00",
   "compressed_file": "agent_dataset/sanjay_dataset.json.gz",
   "raw_bytes": 118790,
-  "compressed_bytes": 30101,
+  "compressed_bytes": 30099,
   "compression_saved_percent": 74.7,
   "counts": {
     "projects": 117,
@@ -13,16 +13,6 @@
     "hobbies": 10,
     "qna_pairs": 211
   },
-  "neural_network": {
-    "trained": true,
-    "architecture": "MLP (312 -> 24 ReLU -> 175 Softmax)",
-    "vocab_size": 312,
-    "hidden_neurons": 24,
-    "classes": 175,
-    "epochs": 24,
-    "last_loss": 1.5267,
-    "weights_bytes": 53219
-  },
   "source_hashes": {
     "identity": "34c5e2bcc400d2512392a2d45ff0bd3c176aa7d4ce7441fceecadc110331c380",
     "projects": "6c139d38256d2cf6a90e52214cddc2dc2f71b8bfb54e8a7c47080cb113224d28",
@@ -30,6 +20,6 @@
     "personal_profile": "5f8eb75fd42463f7d8f79e578ded4afbe98d07b20a0b6c0949db8e32a35334cf",
     "skills": "b9a00a4c70b5abdefd6815557a904896092c390f03330f5a97d423e1163d138f",
     "education": "effb98e631298401808b0aaa86268fff94c67755af55a986fdd00ab7f47b25f4",
-    "system_prompt": "e2d495cbcf799d5ebce055f79e4e29ec7ef65dc116f8df9e5aa30d4cb7952715"
+    "system_prompt": "92419f36a1d682fe35ac6635832ceba93c999732435450e8d237a230407a10a0"
   }
 }
