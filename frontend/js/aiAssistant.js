@@ -924,7 +924,7 @@
     }
 
     if (qLower.includes('contact') || qLower.includes('email') || qLower.includes('phone') || qLower.includes('hire') || qLower.includes('freelance') || qLower.includes('reach')) {
-      return `📬 **Get in Touch with Sanjay G. L.**:\n- **Portfolio**: [https://sanjaygl.vercel.app](https://sanjaygl.vercel.app)\n- **Email**: [sanjaygl2006@gmail.com](mailto:sanjaygl2006@gmail.com)\n- **Phone**: +91 81239 81877\n- **Location**: Shivamogga, Karnataka, India\n- **LinkedIn**: [linkedin.com/in/sanjay-gl-b86631336](https://www.linkedin.com/in/sanjay-gl-b86631336/)\n- **GitHub**: [github.com/SanjayGL-8123](https://github.com/SanjayGL-8123)\n- **Open to Opportunities**: Open for internships, web dev, and AI workflow engineering roles!`;
+      return `📬 **Get in Touch with Sanjay G. L.**:\n- **Portfolio**: [https://sanjaygl.vercel.app](https://sanjaygl.vercel.app)\n- **Email**: [sanjaygl2006@gmail.com](mailto:sanjaygl2006@gmail.com)\n- **Phone**: +91 81239 81877\n- **Location**: Shivamogga, Karnataka, India\n- **LinkedIn**: [linkedin.com/in/sanjaygl3006](https://www.linkedin.com/in/sanjaygl3006/)\n- **GitHub**: [github.com/SanjayGL-8123](https://github.com/SanjayGL-8123)\n- **Open to Opportunities**: Open for internships, web dev, and AI workflow engineering roles!`;
     }
 
     if (qLower.includes('tech') || qLower.includes('skills')) {

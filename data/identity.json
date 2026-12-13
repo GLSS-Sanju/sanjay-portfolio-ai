@@ -8,11 +8,11 @@
   "handles": {
     "github": "SanjayGL-8123",
     "github_alt": "sanjayGL2006",
-    "linkedin": "sanjay-gl-b86631336",
+    "linkedin": "sanjaygl3006",
     "site": "sanjaygl"
   },
   "role": "Full-Stack Developer & AI Workflow Engineer | BCA Student (2023–2027 · 5th Semester) · Shivamogga, Karnataka, India",
-  "bio": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 70+ certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and technical initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
+  "bio": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and technical initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
   "languages": ["Kannada", "English", "Tamil"],
   "featured": {
     "title": "Sanjay GL — Official Developer Portfolio & AI Assistant",
@@ -54,6 +54,13 @@
       "location": "Shivamogga (Offline)",
       "type": "AI, ML & Python Development Internship",
       "description": "Building artificial intelligence assistants, machine learning workflows, computer-vision models, and full-stack Python platforms."
+    },
+    {
+      "company": "Abeyaantrix Engineering Solutions",
+      "role": "Graduate Trainee — Python with AI and ML",
+      "period": "06/08/2026 – 10/10/2026",
+      "type": "Graduate Trainee Program",
+      "description": "Completed structured graduate trainee coursework and practical tasks in Python programming, artificial intelligence, and machine learning."
     },
     {
       "company": "Oasis Infobyte",
@@ -178,6 +185,48 @@
   ],
   "topCertificates": [
     {
+      "title": "Oasis Infobyte — AICTE OIB-SIP, Web Development and Designing",
+      "issuer": "Oasis Infobyte",
+      "credentialId": "OIB/F1/IP353",
+      "date": "05/02/2026 to 15/03/2026",
+      "type": "Internship"
+    },
+    {
+      "title": "Oasis Infobyte — Star Performer",
+      "issuer": "Oasis Infobyte",
+      "date": "15/03/2026",
+      "type": "Award"
+    },
+    {
+      "title": "Abeyaantrix Engineering Solutions — Graduate Trainee, Python with AI and ML",
+      "issuer": "Abeyaantrix Engineering Solutions",
+      "date": "06/08/2026 to 10/10/2026",
+      "type": "Internship"
+    },
+    {
+      "title": "Hackathon 3.0 — Solve for Society (Certificate of Excellence)",
+      "issuer": "REVA University",
+      "date": "9 Oct 2026",
+      "type": "Hackathon"
+    },
+    {
+      "title": "Code Breaker Challenge 2.0 (Participation)",
+      "issuer": "Global Academy of Technology",
+      "type": "Hackathon"
+    },
+    {
+      "title": "PRAVIDHI State Level BCA Tech Fest — Coding Event",
+      "issuer": "PRAVIDHI",
+      "date": "4 and 5 March 2026",
+      "type": "Event"
+    },
+    {
+      "title": "UI/UX Webinar",
+      "issuer": "Brand Monk Academy",
+      "date": "19 Aug 2026",
+      "type": "Event"
+    },
+    {
       "title": "OpenAI Academy — Apply AI at Work (Pathway Completion Certificate)",
       "issuer": "OpenAI Academy",
       "credentialId": "198187379",
@@ -190,48 +239,116 @@
       "verificationUrl": "https://academy.openai.com"
     },
     {
+      "title": "Create an E-commerce Website using PHP and MySQL",
+      "issuer": "Cursa",
+      "date": "19 Sep 2026",
+      "duration": "18h 48m"
+    },
+    {
+      "title": "Get Started with Microsoft Copilot",
+      "issuer": "Microsoft",
+      "date": "10 Sep 2025"
+    },
+    {
+      "title": "Cybersecurity Fundamentals",
+      "issuer": "IBM SkillsBuild",
+      "date": "1 Sep 2026"
+    },
+    {
+      "title": "Cybersecurity",
+      "issuer": "Tech Mahindra Foundation (Skill India Digital Hub)",
+      "date": "25 Jul 2026",
+      "duration": "10 hours"
+    },
+    {
+      "title": "Cryptocurrency Basics",
+      "issuer": "Simplilearn SkillUP",
+      "date": "5 Apr 2026"
+    },
+    {
+      "title": "CSS Properties",
+      "issuer": "Great Learning",
+      "date": "Dec 2024"
+    },
+    {
+      "title": "Front End Development HTML",
+      "issuer": "Great Learning",
+      "date": "Nov 2024"
+    },
+    {
+      "title": "SQL (Basic)",
+      "issuer": "HackerRank",
+      "date": "13 Jun 2026"
+    },
+    {
+      "title": "Python, JavaScript, Java and CSS",
+      "issuer": "HackerRank"
+    },
+    {
+      "title": "Azure Fundamentals (AZ-900)",
+      "issuer": "Microsoft"
+    },
+    {
+      "title": "Database Management Systems",
+      "issuer": "NPTEL"
+    },
+    {
+      "title": "AI and Machine Learning Essentials",
+      "issuer": "DeepLearning.AI"
+    },
+    {
+      "title": "Cybersecurity Fundamentals",
+      "issuer": "Cisco Networking Academy"
+    },
+    {
+      "title": "DSA in Java",
+      "issuer": "Coding Ninjas"
+    },
+    {
       "title": "OpenAI Academy — AI Foundations Badge",
       "issuer": "OpenAI Academy",
-      "date": "2026",
       "type": "Official Verified Credential & Badge",
       "badgeImage": "assets/openai-academy-badge.webp"
     },
     {
-      "title": "AI-Powered Shopping ads Certification",
-      "issuer": "Google Skillshop",
-      "date": "June 2026",
-      "credentialId": "0c84bba4-926a-45d0-9507-e6e85fd1339e"
+      "title": "Cyber Security Cadet",
+      "issuer": "C-DAC / ISEA"
     },
     {
-      "title": "Star Performer Award — Web Dev Internship",
-      "issuer": "Oasis Infobyte (AICTE OIB-SIP)",
-      "date": "Mar 2026",
-      "certId": "OIB/F1/IP353"
+      "title": "Python Full Course",
+      "issuer": "Cursa"
     },
     {
-      "title": "AI, ML & Python Developer Intern",
-      "issuer": "Milano Infotech",
-      "date": "Aug 2026 – Present"
+      "title": "Java for Beginners",
+      "issuer": "Cursa"
     },
     {
-      "title": "PRAVIDHI — State Level Tech Fest Coding Contest",
-      "issuer": "State Level Tech Fest",
-      "date": "2026"
+      "title": "Blockchain Fundamentals",
+      "issuer": "Cursa"
     },
     {
-      "title": "Hands-on Workshop on Agentic AI",
-      "issuer": "Anvesana TBI — Unriddle Technologies",
-      "date": "6 June 2026"
+      "title": "Google Slides for Beginners",
+      "issuer": "Cursa"
     },
     {
-      "title": "Online Quiz on Safe & Responsible Use of AI",
-      "issuer": "MeitY / Digital India",
-      "date": "2026"
+      "title": "Introduction to Generative AI and Agents",
+      "issuer": "Microsoft"
     },
     {
-      "title": "National Road Safety Quiz",
-      "issuer": "Ministry of Road Transport & Highways, Govt. of India",
-      "date": "2026"
+      "title": "Responsible AI",
+      "issuer": "Microsoft"
+    },
+    {
+      "title": "Data Structures in C",
+      "issuer": "Great Learning"
+    },
+    {
+      "title": "Front End Development with CSS",
+      "issuer": "Great Learning"
+    },
+    {
+      "title": "Python",
+      "issuer": "Cisco Networking Academy"
     }
   ],
   "timeline": [
@@ -268,16 +385,16 @@
     }
   ],
   "certifications": {
-    "total": 70,
+    "total": 86,
     "namedAwards": 8,
-    "verifiedDocs": 70,
+    "verifiedDocs": 86,
     "featuredBadge": "OpenAI Academy — Apply AI at Work & AI Foundations"
   },
   "profiles": {
     "portfolio": "https://sanjaygl.vercel.app",
     "github": "https://github.com/SanjayGL-8123",
     "github_alt": "https://github.com/sanjayGL2006",
-    "linkedin": "https://www.linkedin.com/in/sanjay-gl-b86631336",
+    "linkedin": "https://www.linkedin.com/in/sanjaygl3006",
     "twitter": "https://x.com/SanjayGL8123456",
     "telegram": "https://t.me/Sanjaygl30",
     "facebook": "https://www.facebook.com/people/Sanjay-G-L-Sanju/100084034332588/"

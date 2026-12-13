@@ -30,5 +30,13 @@
     "height": 618,
     "size_bytes": 40502,
     "size_kb": 39.6
+  },
+  "og_preview": {
+    "file": "assets/og-preview.webp",
+    "format": "webp",
+    "width": 1200,
+    "height": 630,
+    "size_bytes": 55026,
+    "size_kb": 53.7
   }
 }

@@ -2835,7 +2835,7 @@ var projectsData = [
     "frontEnd": "HTML, CSS, JavaScript",
     "backEnd": "Client-Side Engine",
     "database": "JSON Registry",
-    "live": "https://github.com/SanjayGL-8123/project-hub",
+    "live": "https://sanjay-project-hub.vercel.app/",
     "featured": true,
     "icon": "fa-cubes",
     "image": "assets/project_placeholder.svg?v=2",
@@ -3024,14 +3024,948 @@ var projectsData = [
       "Backend": "Supabase",
       "Database": "PostgreSQL (Supabase)"
     }
+  },
+  {
+    "id": 90,
+    "repoName": "All-in-One-Tester",
+    "title": "All-in-One Tester — Desktop Web Testing Suite",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Desktop web-testing app built with Electron, Python, and Playwright. Enter a local or live URL, confirm permission, and generate an HTML report.",
+    "description": "Desktop web-testing app built with Electron, Python, and Playwright. Enter a local or live URL, confirm permission, and generate an HTML report.",
+    "tech": [
+      "Electron",
+      "Python",
+      "Playwright",
+      "HTML",
+      "JavaScript"
+    ],
+    "frontEnd": "HTML, Electron UI",
+    "backEnd": "Python, Playwright",
+    "database": "Local Reports (HTML)",
+    "live": "https://github.com/SanjayGL-8123/All-in-One-Tester",
+    "featured": true,
+    "icon": "fa-vial-circle-check",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "All-in-One Tester — Desktop Web Testing Suite: Desktop web-testing app built with Electron, Python, and Playwright. Enter a local or live URL, confirm permission, and generate an HTML report.",
+    "architecture": "Frontend: HTML, Electron UI | Backend: Python, Playwright | Database: Local Reports (HTML)",
+    "features": [
+      "Local & live URL testing",
+      "Permission confirmation gate",
+      "Automated HTML report export"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Desktop App",
+      "Language": "HTML"
+    }
+  },
+  {
+    "id": 91,
+    "repoName": "Image-OCR-Text-Extractor",
+    "title": "Image OCR Text Extractor — Offline Batch OCR",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Extracts text from thousands of images into a single searchable text file; no cloud or Tesseract binary required.",
+    "description": "Extracts text from thousands of images into a single searchable text file; no cloud or Tesseract binary required.",
+    "tech": [
+      "Python",
+      "OCR",
+      "Image Processing",
+      "Batch Automation"
+    ],
+    "frontEnd": "CLI / Local Utility",
+    "backEnd": "Python",
+    "database": "Local Text Output",
+    "live": "https://github.com/SanjayGL-8123/Image-OCR-Text-Extractor",
+    "featured": true,
+    "icon": "fa-file-lines",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Image OCR Text Extractor — Offline Batch OCR: Extracts text from thousands of images into a single searchable text file; no cloud or Tesseract binary required.",
+    "architecture": "Frontend: CLI / Local Utility | Backend: Python | Database: Local Text Output",
+    "features": [
+      "Batch processing for thousands of images",
+      "Single searchable output file",
+      "Fully offline, no Tesseract binary"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Utility",
+      "Language": "Python"
+    }
+  },
+  {
+    "id": 92,
+    "repoName": "Certificate-Sorter-and-WebP-Converter",
+    "title": "Certificate Sorter & WebP Converter",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Reads PDF, PNG, and JPG files; identifies certificates, renames them based on their contents, and saves them as PNG and WebP.",
+    "description": "Reads PDF, PNG, and JPG files; identifies certificates, renames them based on their contents, and saves them as PNG and WebP.",
+    "tech": [
+      "Python",
+      "PDF Parsing",
+      "OCR",
+      "Pillow",
+      "WebP"
+    ],
+    "frontEnd": "CLI / Local Utility",
+    "backEnd": "Python",
+    "database": "Local File System",
+    "live": "https://github.com/SanjayGL-8123/Certificate-Sorter-and-WebP-Converter",
+    "featured": false,
+    "icon": "fa-certificate",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Certificate Sorter & WebP Converter: Reads PDF, PNG, and JPG files; identifies certificates, renames them based on their contents, and saves them as PNG and WebP.",
+    "architecture": "Frontend: CLI / Local Utility | Backend: Python | Database: Local File System",
+    "features": [
+      "Content-based certificate renaming",
+      "Supports PDF, PNG, and JPG input",
+      "Converts outputs to PNG and WebP"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Automation",
+      "Language": "Python"
+    }
+  },
+  {
+    "id": 93,
+    "repoName": "Prompt-Engineering-Tool",
+    "title": "Prompt Engineering Tool — Master Build Prompt Studio",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Offline, rule-based Electron desktop app that generates structured Master Build Prompts from a project topic, description, stack choices, and requirements.",
+    "description": "Offline, rule-based Electron desktop app that generates structured Master Build Prompts from a project topic, description, stack choices, and requirements.",
+    "tech": [
+      "Electron",
+      "JavaScript",
+      "Python",
+      "Prompt Engineering"
+    ],
+    "frontEnd": "Electron Desktop UI",
+    "backEnd": "Rule-Based Engine (JS/Python)",
+    "database": "Local Storage",
+    "live": "https://github.com/SanjayGL-8123/Prompt-Engineering-Tool",
+    "featured": false,
+    "icon": "fa-wand-magic-sparkles",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Prompt Engineering Tool — Master Build Prompt Studio: Offline, rule-based Electron desktop app that generates structured Master Build Prompts from a project topic, description, stack choices, and requirements.",
+    "architecture": "Frontend: Electron Desktop UI | Backend: Rule-Based Engine (JS/Python) | Database: Local Storage",
+    "features": [
+      "Structured Master Build Prompt generation",
+      "Offline rule-based workflow",
+      "Customizable stack and requirements"
+    ],
+    "stats": {
+      "Visibility": "Private",
+      "Type": "Desktop App",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 94,
+    "repoName": "India-Explorer",
+    "title": "India Explorer — Interactive Digital Atlas",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Interactive full-stack digital atlas and discovery platform for India's 28 states, 8 Union Territories, districts, and heritage monuments.",
+    "description": "Interactive full-stack digital atlas and discovery platform for India's 28 states, 8 Union Territories, districts, and heritage monuments.",
+    "tech": [
+      "Python",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "JSON"
+    ],
+    "frontEnd": "HTML, CSS, JavaScript",
+    "backEnd": "Python",
+    "database": "Structured JSON Data",
+    "live": "https://github.com/SanjayGL-8123/India-Explorer",
+    "featured": true,
+    "icon": "fa-map-location-dot",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "India Explorer — Interactive Digital Atlas: Interactive full-stack digital atlas and discovery platform for India's 28 states, 8 Union Territories, districts, and heritage monuments.",
+    "architecture": "Frontend: HTML, CSS, JavaScript | Backend: Python | Database: Structured JSON Data",
+    "features": [
+      "Covers 28 states & 8 Union Territories",
+      "District-level exploration",
+      "Heritage monuments discovery"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Web Platform",
+      "Language": "Python"
+    }
+  },
+  {
+    "id": 95,
+    "repoName": "PulseNews-Portal-",
+    "title": "PulseNews Portal — Multilingual News & Web Studio",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Multilingual digital news platform with SQLite/MySQL storage and a Web Studio for video reporting, live speech-to-text, and local/on-device features.",
+    "description": "Multilingual digital news platform with SQLite/MySQL storage and a Web Studio for video reporting, live speech-to-text, and local/on-device features.",
+    "tech": [
+      "JavaScript",
+      "SQLite",
+      "MySQL",
+      "Speech-to-Text",
+      "HTML",
+      "CSS"
+    ],
+    "frontEnd": "HTML, CSS, JavaScript",
+    "backEnd": "Web Studio Backend",
+    "database": "SQLite / MySQL",
+    "live": "https://github.com/SanjayGL-8123/PulseNews-Portal-",
+    "featured": true,
+    "icon": "fa-newspaper",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "PulseNews Portal — Multilingual News & Web Studio: Multilingual digital news platform with SQLite/MySQL storage and a Web Studio for video reporting, live speech-to-text, and local/on-device features.",
+    "architecture": "Frontend: HTML, CSS, JavaScript | Backend: Web Studio Backend | Database: SQLite / MySQL",
+    "features": [
+      "Multilingual news publishing",
+      "Web Studio for video reporting",
+      "Live speech-to-text support"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Web Platform",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 96,
+    "repoName": "cert-sorter",
+    "title": "Cert Sorter — Year & Duplicate Organizer",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Organizes and deduplicates certificates (PDFs and images) by completion year using OCR, text-extraction heuristics, and MD5 checksums.",
+    "description": "Organizes and deduplicates certificates (PDFs and images) by completion year using OCR, text-extraction heuristics, and MD5 checksums.",
+    "tech": [
+      "Python",
+      "OCR",
+      "MD5 Hashing",
+      "Automation"
+    ],
+    "frontEnd": "CLI / Local Utility",
+    "backEnd": "Python",
+    "database": "Local File System",
+    "live": "https://github.com/SanjayGL-8123/cert-sorter",
+    "featured": false,
+    "icon": "fa-folder-tree",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Cert Sorter — Year & Duplicate Organizer: Organizes and deduplicates certificates (PDFs and images) by completion year using OCR, text-extraction heuristics, and MD5 checksums.",
+    "architecture": "Frontend: CLI / Local Utility | Backend: Python | Database: Local File System",
+    "features": [
+      "OCR & text-extraction heuristics",
+      "Sorts certificates by completion year",
+      "MD5 checksum deduplication"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Automation",
+      "Language": "Python"
+    }
+  },
+  {
+    "id": 97,
+    "repoName": "Aura-Player-Hi-Fi-Studio-Glassmorphic-Music-Player",
+    "title": "Aura Player — Hi-Fi Glassmorphic Music Studio",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Full-stack music player with local audio discovery, ID3/MP4 metadata extraction, album art, playlists, and high-fidelity audio streaming.",
+    "description": "Full-stack music player with local audio discovery, ID3/MP4 metadata extraction, album art, playlists, and high-fidelity audio streaming.",
+    "tech": [
+      "JavaScript",
+      "Web Audio API",
+      "HTML",
+      "CSS",
+      "ID3/MP4"
+    ],
+    "frontEnd": "Glassmorphic Web UI",
+    "backEnd": "Local Audio Server",
+    "database": "Local Library Index",
+    "live": "https://github.com/SanjayGL-8123/Aura-Player-Hi-Fi-Studio-Glassmorphic-Music-Player",
+    "featured": false,
+    "icon": "fa-music",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Aura Player — Hi-Fi Glassmorphic Music Studio: Full-stack music player with local audio discovery, ID3/MP4 metadata extraction, album art, playlists, and high-fidelity audio streaming.",
+    "architecture": "Frontend: Glassmorphic Web UI | Backend: Local Audio Server | Database: Local Library Index",
+    "features": [
+      "Local audio discovery & streaming",
+      "ID3/MP4 metadata & album art",
+      "Custom playlists & Hi-Fi UI"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Web App",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 98,
+    "repoName": "Hospital-Management-System-HMS-",
+    "title": "Hospital Management System (HMS)",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Hospital management system with responsive web dashboard, embedded C backend using Winsock, and persistent database storage.",
+    "description": "Hospital management system with responsive web dashboard, embedded C backend using Winsock, and persistent database storage.",
+    "tech": [
+      "C",
+      "Winsock",
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "frontEnd": "Responsive Web Dashboard",
+    "backEnd": "Embedded C (Winsock)",
+    "database": "Persistent DB",
+    "live": "https://github.com/SanjayGL-8123/Hospital-Management-System-HMS-",
+    "featured": false,
+    "icon": "fa-hospital",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Hospital Management System (HMS): Hospital management system with responsive web dashboard, embedded C backend using Winsock, and persistent database storage.",
+    "architecture": "Frontend: Responsive Web Dashboard | Backend: Embedded C (Winsock) | Database: Persistent DB",
+    "features": [
+      "Responsive web dashboard",
+      "Embedded C Winsock backend",
+      "Persistent database storage"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Full-Stack",
+      "Language": "C"
+    }
+  },
+  {
+    "id": 99,
+    "repoName": "Student-Admission-Portal",
+    "title": "Student Admission Portal",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Student admission system built with Python Flask and SQLite; login, protected admission form, document uploads, and admin dashboard.",
+    "description": "Student admission system built with Python Flask and SQLite; login, protected admission form, document uploads, and admin dashboard.",
+    "tech": [
+      "Python",
+      "Flask",
+      "SQLite",
+      "HTML",
+      "CSS"
+    ],
+    "frontEnd": "HTML, CSS",
+    "backEnd": "Python (Flask)",
+    "database": "SQLite",
+    "live": "https://github.com/SanjayGL-8123/Student-Admission-Portal",
+    "featured": false,
+    "icon": "fa-graduation-cap",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Student Admission Portal: Student admission system built with Python Flask and SQLite; login, protected admission form, document uploads, and admin dashboard.",
+    "architecture": "Frontend: HTML, CSS | Backend: Python (Flask) | Database: SQLite",
+    "features": [
+      "Authenticated student login",
+      "Protected admission form & uploads",
+      "Admin management dashboard"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Web App",
+      "Language": "HTML"
+    }
+  },
+  {
+    "id": 100,
+    "repoName": "Animation-Prompt-Studio",
+    "title": "Animation Prompt Studio — React & Vite Playground",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "React and Vite animation playground and gallery with live previews, interactive controls, and copyable animation code.",
+    "description": "React and Vite animation playground and gallery with live previews, interactive controls, and copyable animation code.",
+    "tech": [
+      "React",
+      "Vite",
+      "JavaScript",
+      "CSS"
+    ],
+    "frontEnd": "React + Vite",
+    "backEnd": "Client-Side",
+    "database": "None",
+    "live": "https://github.com/SanjayGL-8123/Animation-Prompt-Studio",
+    "featured": false,
+    "icon": "fa-film",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Animation Prompt Studio — React & Vite Playground: React and Vite animation playground and gallery with live previews, interactive controls, and copyable animation code.",
+    "architecture": "Frontend: React + Vite | Backend: Client-Side | Database: None",
+    "features": [
+      "Live animation previews",
+      "Interactive controls",
+      "Copyable animation code snippets"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Web App",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 101,
+    "repoName": "Memory-Management-Simulator",
+    "title": "Memory Management Simulator (C99)",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Menu-driven single-file C program simulating core operating-system memory-management concepts; portable C99.",
+    "description": "Menu-driven single-file C program simulating core operating-system memory-management concepts; portable C99.",
+    "tech": [
+      "C",
+      "C99",
+      "Operating Systems",
+      "CLI"
+    ],
+    "frontEnd": "CLI Menu",
+    "backEnd": "Portable C99",
+    "database": "In-Memory",
+    "live": "https://github.com/SanjayGL-8123/Memory-Management-Simulator",
+    "featured": false,
+    "icon": "fa-memory",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Memory Management Simulator (C99): Menu-driven single-file C program simulating core operating-system memory-management concepts; portable C99.",
+    "architecture": "Frontend: CLI Menu | Backend: Portable C99 | Database: In-Memory",
+    "features": [
+      "Simulates OS memory allocation concepts",
+      "Menu-driven interactive CLI",
+      "Single-file portable C99"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Simulator",
+      "Language": "C"
+    }
+  },
+  {
+    "id": 102,
+    "repoName": "FileCrypt-Pro",
+    "title": "FileCrypt Pro — Password File Encryption",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "File encryption/decryption web application with password protection; supports offline and online use with multiple implementation options.",
+    "description": "File encryption/decryption web application with password protection; supports offline and online use with multiple implementation options.",
+    "tech": [
+      "JavaScript",
+      "Web Crypto API",
+      "HTML",
+      "CSS"
+    ],
+    "frontEnd": "HTML, CSS, JavaScript",
+    "backEnd": "Client-Side Encryption",
+    "database": "Local / Offline",
+    "live": "https://github.com/SanjayGL-8123/FileCrypt-Pro",
+    "featured": true,
+    "icon": "fa-lock",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "FileCrypt Pro — Password File Encryption: File encryption/decryption web application with password protection; supports offline and online use with multiple implementation options.",
+    "architecture": "Frontend: HTML, CSS, JavaScript | Backend: Client-Side Encryption | Database: Local / Offline",
+    "features": [
+      "Password-protected file encryption & decryption",
+      "Supports offline and online use",
+      "Multiple implementation options"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Security Tool",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 103,
+    "repoName": "portfolio-with-agent",
+    "title": "Portfolio with AI Agent (RAG)",
+    "year": 2026,
+    "category": "Portfolios & Profiles",
+    "tagline": "Developer portfolio featuring an embedded AI assistant powered by a dynamic JSON knowledge base and Flask backend.",
+    "description": "Developer portfolio featuring an embedded AI assistant powered by a dynamic JSON knowledge base and Flask backend.",
+    "tech": [
+      "JavaScript",
+      "Python",
+      "Flask",
+      "HTML",
+      "CSS",
+      "SQLite"
+    ],
+    "frontEnd": "HTML, CSS, JavaScript",
+    "backEnd": "Python (Flask)",
+    "database": "SQLite / JSON",
+    "live": "https://sanjaygl.vercel.app/",
+    "featured": true,
+    "icon": "fa-robot",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Portfolio with AI Agent (RAG): Developer portfolio featuring an embedded AI assistant powered by a dynamic JSON knowledge base and Flask backend.",
+    "architecture": "Frontend: HTML, CSS, JavaScript | Backend: Python (Flask) | Database: SQLite / JSON",
+    "features": [
+      "Embedded AI portfolio assistant",
+      "Dynamic JSON knowledge engine",
+      "Encrypted contact form & PWA"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Portfolio",
+      "Language": "JavaScript"
+    }
+  },
+  {
+    "id": 104,
+    "repoName": "intership-basic-python-programs",
+    "title": "Internship Basic Python Programs",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Python starter programs covering syntax, control flow, Tkinter GUIs, OpenCV webcam streaming, audio, speech recognition, and QR generation.",
+    "description": "Python starter programs covering syntax, control flow, Tkinter GUIs, OpenCV webcam streaming, audio, speech recognition, and QR generation.",
+    "tech": [
+      "Python",
+      "Tkinter",
+      "OpenCV",
+      "Speech Recognition",
+      "QR"
+    ],
+    "frontEnd": "Tkinter GUI / CLI",
+    "backEnd": "Python",
+    "database": "Local",
+    "live": "https://github.com/SanjayGL-8123/intership-basic-python-programs",
+    "featured": false,
+    "icon": "fa-code",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Internship Basic Python Programs: Python starter programs covering syntax, control flow, Tkinter GUIs, OpenCV webcam streaming, audio, speech recognition, and QR generation.",
+    "architecture": "Frontend: Tkinter GUI / CLI | Backend: Python | Database: Local",
+    "features": [
+      "Tkinter GUI & OpenCV webcam examples",
+      "Audio & speech recognition demos",
+      "QR generation starter scripts"
+    ],
+    "stats": {
+      "Visibility": "Public",
+      "Type": "Learning Pack",
+      "Language": "Python"
+    }
+  },
+  {
+    "id": 105,
+    "repoName": "qr-code-scanner-website",
+    "title": "QR Code Scanner Website",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Web-based QR code scanning utility for decoding QR codes directly in the browser.",
+    "description": "Web-based QR code scanning utility for decoding QR codes directly in the browser.",
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "frontEnd": "HTML, CSS, JavaScript",
+    "backEnd": "Client-Side",
+    "database": "None",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-qrcode",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "QR Code Scanner Website: Web-based QR code scanning utility for decoding QR codes directly in the browser.",
+    "architecture": "Frontend: HTML, CSS, JavaScript | Backend: Client-Side | Database: None",
+    "features": [
+      "Browser-based QR decoding",
+      "Fast lightweight UI",
+      "Mobile & desktop friendly"
+    ],
+    "stats": {
+      "Source": "New Addition",
+      "Type": "Web Utility"
+    }
+  },
+  {
+    "id": 106,
+    "repoName": "document-management-system",
+    "title": "Document Management System",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Structured digital document management system for organizing, storing, and retrieving files efficiently.",
+    "description": "Structured digital document management system for organizing, storing, and retrieving files efficiently.",
+    "tech": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "frontEnd": "Web Interface",
+    "backEnd": "Document Storage Layer",
+    "database": "Structured Storage",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-folder-open",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Document Management System: Structured digital document management system for organizing, storing, and retrieving files efficiently.",
+    "architecture": "Frontend: Web Interface | Backend: Document Storage Layer | Database: Structured Storage",
+    "features": [
+      "Organized file storage",
+      "Quick document retrieval",
+      "Clean management workflow"
+    ],
+    "stats": {
+      "Source": "New Addition",
+      "Type": "Web App"
+    }
+  },
+  {
+    "id": 107,
+    "repoName": "website-seo-analyzer",
+    "title": "Website SEO Analyzer",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Analyzes websites for key SEO signals and produces structured SEO audit reports.",
+    "description": "Analyzes websites for key SEO signals and produces structured SEO audit reports.",
+    "tech": [
+      "Python",
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "frontEnd": "Web Interface",
+    "backEnd": "Analysis Engine",
+    "database": "Report Export",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-magnifying-glass-chart",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Website SEO Analyzer: Analyzes websites for key SEO signals and produces structured SEO audit reports.",
+    "architecture": "Frontend: Web Interface | Backend: Analysis Engine | Database: Report Export",
+    "features": [
+      "Automated website SEO checks",
+      "Generates structured SEO reports",
+      "Highlights optimization areas"
+    ],
+    "stats": {
+      "Source": "New Addition",
+      "Type": "Analyzer Tool"
+    }
+  },
+  {
+    "id": 108,
+    "repoName": "certificate-generator",
+    "title": "Certificate Generator (PDF)",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Automated utility that generates formatted, ready-to-share PDF certificates.",
+    "description": "Automated utility that generates formatted, ready-to-share PDF certificates.",
+    "tech": [
+      "Python",
+      "PDF Generation"
+    ],
+    "frontEnd": "Utility Interface",
+    "backEnd": "Python PDF Engine",
+    "database": "Local PDF Output",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-file-pdf",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Certificate Generator (PDF): Automated utility that generates formatted, ready-to-share PDF certificates.",
+    "architecture": "Frontend: Utility Interface | Backend: Python PDF Engine | Database: Local PDF Output",
+    "features": [
+      "Generates formatted PDF certificates",
+      "Template-based layout",
+      "Fast batch-ready output"
+    ],
+    "stats": {
+      "Source": "New Addition",
+      "Type": "Utility"
+    }
+  },
+  {
+    "id": 109,
+    "repoName": "ai-voice-agent-starter",
+    "title": "AI Voice Agent — Starter Project",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Starter AI voice-agent application with speech recognition, built with React + TypeScript, Python + FastAPI, and SQLite.",
+    "description": "Starter AI voice-agent application with speech recognition, built with React + TypeScript, Python + FastAPI, and SQLite.",
+    "tech": [
+      "React",
+      "TypeScript",
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "Speech Recognition"
+    ],
+    "frontEnd": "React + TypeScript",
+    "backEnd": "Python (FastAPI)",
+    "database": "SQLite",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": true,
+    "icon": "fa-microphone-lines",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "AI Voice Agent — Starter Project: Starter AI voice-agent application with speech recognition, built with React + TypeScript, Python + FastAPI, and SQLite.",
+    "architecture": "Frontend: React + TypeScript | Backend: Python (FastAPI) | Database: SQLite",
+    "features": [
+      "Speech recognition voice input",
+      "FastAPI backend & SQLite storage",
+      "Modern React + TypeScript UI"
+    ],
+    "stats": {
+      "Source": "New Addition",
+      "Status": "Created",
+      "Stack": "React + FastAPI"
+    }
+  },
+  {
+    "id": 110,
+    "repoName": "meluha-ai",
+    "title": "MELUHA AI — Sovereign AI Model (In Development)",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Flagship ongoing project to build an independent Indian AI model from scratch alongside a scalable developer platform.",
+    "description": "Flagship ongoing project to build an independent Indian AI model from scratch alongside a scalable developer platform.",
+    "tech": [
+      "Python",
+      "Deep Learning",
+      "NLP",
+      "AI"
+    ],
+    "frontEnd": "Planned Web & API Portal",
+    "backEnd": "Python ML Pipeline",
+    "database": "Training Datasets",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": true,
+    "icon": "fa-brain",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "MELUHA AI — Sovereign AI Model (In Development): Flagship ongoing project to build an independent Indian AI model from scratch alongside a scalable developer platform.",
+    "architecture": "Frontend: Planned Web & API Portal | Backend: Python ML Pipeline | Database: Training Datasets",
+    "features": [
+      "Custom AI model development",
+      "Independent architecture roadmap",
+      "Public API platform vision"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Status": "In Development"
+    }
+  },
+  {
+    "id": 111,
+    "repoName": "process-scheduling-visualizer",
+    "title": "Process Scheduling Visualizer",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Interactive visualizer demonstrating operating-system CPU process scheduling algorithms.",
+    "description": "Interactive visualizer demonstrating operating-system CPU process scheduling algorithms.",
+    "tech": [
+      "JavaScript",
+      "HTML",
+      "CSS",
+      "Operating Systems"
+    ],
+    "frontEnd": "Web Interface",
+    "backEnd": "Client-Side",
+    "database": "In-Memory",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-chart-gantt",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Process Scheduling Visualizer: Interactive visualizer demonstrating operating-system CPU process scheduling algorithms.",
+    "architecture": "Frontend: Web Interface | Backend: Client-Side | Database: In-Memory",
+    "features": [
+      "Visualizes CPU scheduling steps",
+      "Educational OS simulation",
+      "Interactive algorithm comparison"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "Simulator"
+    }
+  },
+  {
+    "id": 112,
+    "repoName": "software-license-key-system",
+    "title": "Software License Key System (In Development)",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Software license-key generation and verification system currently under active development.",
+    "description": "Software license-key generation and verification system currently under active development.",
+    "tech": [
+      "Python",
+      "Cryptography",
+      "Backend"
+    ],
+    "frontEnd": "Admin Dashboard",
+    "backEnd": "License Validation API",
+    "database": "Database",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-key",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Software License Key System (In Development): Software license-key generation and verification system currently under active development.",
+    "architecture": "Frontend: Admin Dashboard | Backend: License Validation API | Database: Database",
+    "features": [
+      "License key generation",
+      "Activation & validation flow",
+      "Security-focused verification"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Status": "In Development"
+    }
+  },
+  {
+    "id": 113,
+    "repoName": "email-spam-detection",
+    "title": "Email Spam Detection",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Machine learning classifier for detecting and filtering spam emails automatically.",
+    "description": "Machine learning classifier for detecting and filtering spam emails automatically.",
+    "tech": [
+      "Python",
+      "Scikit-learn",
+      "NLP"
+    ],
+    "frontEnd": "CLI / Web Demo",
+    "backEnd": "Python ML Classifier",
+    "database": "Dataset",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-envelope-open-text",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Email Spam Detection: Machine learning classifier for detecting and filtering spam emails automatically.",
+    "architecture": "Frontend: CLI / Web Demo | Backend: Python ML Classifier | Database: Dataset",
+    "features": [
+      "NLP text preprocessing",
+      "Spam vs. ham classification",
+      "Automated message filtering"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "ML Project"
+    }
+  },
+  {
+    "id": 114,
+    "repoName": "rain-detection-system",
+    "title": "Rain Detection System",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Deep learning system for detecting and predicting rainfall patterns from input data.",
+    "description": "Deep learning system for detecting and predicting rainfall patterns from input data.",
+    "tech": [
+      "Python",
+      "Deep Learning",
+      "ML"
+    ],
+    "frontEnd": "CLI / Web Demo",
+    "backEnd": "Deep Learning Model",
+    "database": "Dataset",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-cloud-rain",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Rain Detection System: Deep learning system for detecting and predicting rainfall patterns from input data.",
+    "architecture": "Frontend: CLI / Web Demo | Backend: Deep Learning Model | Database: Dataset",
+    "features": [
+      "Deep learning prediction model",
+      "Weather pattern analysis",
+      "Automated rain detection"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "DL Project"
+    }
+  },
+  {
+    "id": 115,
+    "repoName": "student-prediction-system",
+    "title": "Student Prediction System",
+    "year": 2026,
+    "category": "AI & ML",
+    "tagline": "Predictive analytics application for evaluating and forecasting student performance.",
+    "description": "Predictive analytics application for evaluating and forecasting student performance.",
+    "tech": [
+      "Python",
+      "Machine Learning",
+      "Analytics"
+    ],
+    "frontEnd": "Web / Local UI",
+    "backEnd": "Python ML Model",
+    "database": "Dataset",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-user-graduate",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Student Prediction System: Predictive analytics application for evaluating and forecasting student performance.",
+    "architecture": "Frontend: Web / Local UI | Backend: Python ML Model | Database: Dataset",
+    "features": [
+      "Performance prediction pipeline",
+      "Feature-based analysis",
+      "Actionable academic insights"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "ML Project"
+    }
+  },
+  {
+    "id": 116,
+    "repoName": "elibrary-react",
+    "title": "E-Digital Library",
+    "year": 2026,
+    "category": "Web Apps",
+    "tagline": "Digital library web application built with React for browsing and managing reading resources.",
+    "description": "Digital library web application built with React for browsing and managing reading resources.",
+    "tech": [
+      "React",
+      "JavaScript",
+      "HTML",
+      "CSS"
+    ],
+    "frontEnd": "React",
+    "backEnd": "Client-Side / API",
+    "database": "Catalog Store",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-book-open",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "E-Digital Library: Digital library web application built with React for browsing and managing reading resources.",
+    "architecture": "Frontend: React | Backend: Client-Side / API | Database: Catalog Store",
+    "features": [
+      "Browse & search digital catalog",
+      "Responsive React interface",
+      "Organized resource categories"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "Web App"
+    }
+  },
+  {
+    "id": 117,
+    "repoName": "image-resizing-tool",
+    "title": "Image Resizing Tool",
+    "year": 2026,
+    "category": "Tools & Security",
+    "tagline": "Lightweight utility for resizing and optimizing image dimensions quickly.",
+    "description": "Lightweight utility for resizing and optimizing image dimensions quickly.",
+    "tech": [
+      "Python",
+      "Image Processing"
+    ],
+    "frontEnd": "Utility UI",
+    "backEnd": "Python",
+    "database": "Local File System",
+    "live": "https://sanjay-project-hub.vercel.app/",
+    "featured": false,
+    "icon": "fa-up-right-and-down-left-from-center",
+    "image": "assets/project_placeholder.svg?v=2",
+    "overview": "Image Resizing Tool: Lightweight utility for resizing and optimizing image dimensions quickly.",
+    "architecture": "Frontend: Utility UI | Backend: Python | Database: Local File System",
+    "features": [
+      "Fast dimension resizing",
+      "Batch-friendly processing",
+      "Preserves image quality"
+    ],
+    "stats": {
+      "Source": "Local",
+      "Type": "Utility"
+    }
   }
 ];
-
-var PROJECTS_DATA = projectsData;
-if (typeof window !== 'undefined') {
-  window.projectsData = projectsData;
-  window.PROJECTS_DATA = projectsData;
-}
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = projectsData;
-}

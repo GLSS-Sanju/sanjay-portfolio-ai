@@ -1,5 +1,9 @@
 import os
+import sys
 import re
+import hmac
+import hashlib
+import functools
 import urllib.request
 import urllib.parse
 import json
@@ -8,7 +12,8 @@ import shutil
 import html as html_mod
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from flask import Flask, render_template, send_from_directory, request, jsonify, redirect, make_response
+from flask import Flask, render_template, send_from_directory, request, jsonify, redirect, make_response, session
+from werkzeug.security import check_password_hash
 # pyrefly: ignore [missing-import]
 from flask_sqlalchemy import SQLAlchemy
 # pyrefly: ignore [missing-import]
@@ -19,9 +24,15 @@ from collections import defaultdict
 import time
 from dotenv import load_dotenv
 
-# Load environmental variables from .env
-load_dotenv()
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Load environmental variables from .env (backend/.env or root .env)
+BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(BACKEND_DIR)
+FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+load_dotenv(os.path.join(BACKEND_DIR, ".env"))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
 
 def is_safe_path(base_dir, path, follow_symlinks=True):
     try:
@@ -45,6 +56,14 @@ def load_projects_data():
     return []
 
 app = Flask(__name__, static_folder=None)
+
+# Security & request-size hardening
+IS_PRODUCTION = bool(os.environ.get("VERCEL")) or os.environ.get("FLASK_ENV", "").lower() == "production"
+app.config['MAX_CONTENT_LENGTH'] = 1 * 1024 * 1024  # 1 MB max request body
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_SECURE'] = IS_PRODUCTION
+app.config['SECRET_KEY'] = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32).hex()
 
 # ----------------- DATABASE CONFIGURATION -----------------
 # Setup database URL (MySQL with local SQLite fallback)
@@ -178,6 +197,28 @@ class ContactMessage(db.Model):
         for k, v in kwargs.items():
             setattr(self, k, v)
 
+
+class AgentQuestionStat(db.Model):
+    """Tracks repeated agent questions so frequently asked queries boost relevance automatically."""
+    __tablename__ = 'agent_question_stats'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    normalized_question = db.Column(db.String(255), unique=True, nullable=False)
+    sample_question = db.Column(db.Text, nullable=False)
+    hit_count = db.Column(db.Integer, default=1, nullable=False)
+    last_asked = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class CookieConsentLog(db.Model):
+    """Stores IP & cookie info ONLY after explicit visitor Accept consent."""
+    __tablename__ = 'cookie_consent_logs'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    consent_status = db.Column(db.String(20), nullable=False)
+    ip_address = db.Column(db.String(64), nullable=False)
+    cookies_info = db.Column(db.Text)
+    user_agent = db.Column(db.String(255))
+    page = db.Column(db.String(120))
+    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+
 def optimize_profile_image():
     if os.environ.get("VERCEL"):
         # Root filesystem is read-only on Vercel serverless environment
@@ -216,8 +257,52 @@ with app.app_context():
 # Cryptography (Fernet symmetric encryption for sensitive contact form values)
 ENCRYPTION_KEY = os.environ.get("ENCRYPTION_KEY")
 if not ENCRYPTION_KEY:
-    ENCRYPTION_KEY = "U3VwZXJTZWN1cmVGbGFza015U1FMUGFzc3dvcmRLZXk="  # Fallback for dev mode
+    if IS_PRODUCTION:
+        print("[SECURITY WARNING] ENCRYPTION_KEY is not set in production! Generating ephemeral Fernet key; set ENCRYPTION_KEY in environment variables.")
+    else:
+        print("[SECURITY NOTICE] ENCRYPTION_KEY is not set; using ephemeral key for this session.")
+    ENCRYPTION_KEY = Fernet.generate_key().decode()
 cipher = Fernet(ENCRYPTION_KEY.encode() if isinstance(ENCRYPTION_KEY, str) else ENCRYPTION_KEY)
+
+def get_client_ip():
+    """Return client IP safely (first hop in X-Forwarded-For on Vercel/proxy, else remote_addr)."""
+    if os.environ.get("VERCEL") or os.environ.get("TRUST_PROXY", "").lower() == "true":
+        xff = request.headers.get("X-Forwarded-For", "")
+        if xff:
+            first_ip = xff.split(",")[0].strip()
+            if re.match(r"^[0-9a-fA-F.:]{3,45}$", first_ip):
+                return first_ip
+    return request.remote_addr or "unknown"
+
+def verify_webhook_signature(payload_bytes, signature_header, secret):
+    """Verify HMAC-SHA256 webhook signature using constant-time comparison."""
+    if not secret or not signature_header or not payload_bytes:
+        return False
+    sig = signature_header.strip()
+    if sig.lower().startswith("sha256="):
+        sig = sig[7:]
+    expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, sig)
+
+def require_api_key(fn):
+    """Authorization decorator for protected/admin API endpoints."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        admin_key = os.environ.get("ADMIN_API_KEY", "")
+        if not admin_key:
+            return jsonify({"status": "error", "message": "Endpoint disabled: ADMIN_API_KEY not configured."}), 403
+        provided = request.headers.get("X-API-Key", "")
+        auth_header = request.headers.get("Authorization", "")
+        if not provided and auth_header.lower().startswith("bearer "):
+            provided = auth_header[7:].strip()
+        if not provided or not hmac.compare_digest(provided, admin_key):
+            return jsonify({"status": "error", "message": "Unauthorized"}), 401
+        return fn(*args, **kwargs)
+    return wrapper
+
+def strip_header_newlines(val):
+    """Prevent CRLF email header injection."""
+    return re.sub(r"[\r\n]+", " ", str(val or "")).strip()
 
 def encrypt_val(val):
     if not val:
@@ -249,15 +334,72 @@ class SimpleRateLimiter:
 
 contact_limiter = SimpleRateLimiter(limit=3, period=3600)  # 3 contact emails per hour per IP
 agent_limiter = SimpleRateLimiter(limit=20, period=60)      # 20 agent messages per minute per IP
+api_limiter = SimpleRateLimiter(limit=60, period=60)        # 60 read API requests per minute per IP
+login_limiter = SimpleRateLimiter(limit=5, period=300)      # 5 admin login attempts per 5 min per IP
+consent_limiter = SimpleRateLimiter(limit=10, period=60)    # 10 consent writes per min per IP
+
+def require_admin_auth(fn):
+    """Protect hidden admin dashboard APIs using server-side session cookie."""
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get("admin_authenticated"):
+            return jsonify({"status": "error", "message": "Unauthorized"}), 401
+        return fn(*args, **kwargs)
+    return wrapper
+
+def _verify_admin_credentials(username, password):
+    expected_user = os.environ.get("ADMIN_USERNAME", "")
+    expected_hash = os.environ.get("ADMIN_PASSWORD_HASH", "")
+    expected_plain = os.environ.get("ADMIN_PASSWORD", "")
+    if not expected_user or (not expected_hash and not expected_plain):
+        return False, "Admin credentials are not configured in backend/.env or environment variables."
+    user_ok = hmac.compare_digest(username or "", expected_user)
+    if expected_hash:
+        pass_ok = check_password_hash(expected_hash, password or "")
+    else:
+        pass_ok = hmac.compare_digest(password or "", expected_plain)
+    return (user_ok and pass_ok), ""
+
+def _normalize_question(text):
+    t = re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower())
+    t = re.sub(r"\s+", " ", t).strip()
+    return t[:240]
+
+def record_question_stat(message):
+    norm = _normalize_question(message)
+    if not norm:
+        return
+    try:
+        row = AgentQuestionStat.query.filter_by(normalized_question=norm).first()
+        if row:
+            row.hit_count = (row.hit_count or 0) + 1
+            row.last_asked = datetime.now(timezone.utc)
+        else:
+            row = AgentQuestionStat(
+                normalized_question=norm,
+                sample_question=message[:500],
+                hit_count=1,
+            )
+            db.session.add(row)
+        db.session.commit()
+    except Exception as e:
+        db.session.rollback()
+        print(f"[AGENT TRAIN] Error recording question stat: {e}")
+
+def check_api_rate_limit():
+    if not api_limiter.check(get_client_ip()):
+        return jsonify({"status": "error", "message": "Rate limit exceeded. Please try again shortly."}), 429
+    return None
 
 # Input sanitization helper
-def sanitize_input(val):
+def sanitize_input(val, max_len=2000):
     if not val:
         return ""
-    # Remove script tags and format queries to avoid HTML insertion exploits
-    clean = re.sub(r'<script.*?>.*?</script>', '', str(val), flags=re.IGNORECASE)
-    clean = re.sub(r'<.*?>', '', clean)  # Strip standard HTML tags
-    return clean.strip()
+    # Remove script/style blocks and strip HTML tags
+    clean = re.sub(r'<(script|style).*?>.*?</\1>', '', str(val), flags=re.IGNORECASE | re.DOTALL)
+    clean = re.sub(r'<.*?>', '', clean)
+    clean = clean.replace('\x00', '')
+    return clean.strip()[:max_len]
 
 CONTACT_RECEIVER = os.environ.get("CONTACT_RECEIVER_EMAIL", "sanjaygl2006@gmail.com")
 
@@ -300,18 +442,28 @@ def forward_contact_email(name, email, subject, message, phone=""):
         f"Subject: {subject}\n\n"
         f"Message:\n{message}\n"
     )
+    # Escape all user-supplied fields before embedding into HTML email body
+    esc_name = html_mod.escape(name)
+    esc_email = html_mod.escape(email)
+    esc_phone = html_mod.escape(phone or '—')
+    esc_subject = html_mod.escape(subject)
+    esc_message = html_mod.escape(message)
+    safe_mail_header_email = strip_header_newlines(email)
+    safe_mail_header_subject = strip_header_newlines(subject)
+    safe_mail_header_name = strip_header_newlines(name)
+
     html_body = f"""
     <div style="font-family:Segoe UI,Arial,sans-serif;max-width:640px;line-height:1.6;color:#111">
       <h2 style="color:#059669;margin-bottom:8px">Portfolio Direct Message</h2>
       <p style="color:#555;margin-top:0">Someone sent a message from sanjaygl.vercel.app</p>
       <table style="border-collapse:collapse;width:100%">
-        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Name</td><td style="padding:8px;border:1px solid #ddd">{name}</td></tr>
-        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Email</td><td style="padding:8px;border:1px solid #ddd"><a href="mailto:{email}">{email}</a></td></tr>
-        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Phone</td><td style="padding:8px;border:1px solid #ddd">{phone or '—'}</td></tr>
-        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Subject</td><td style="padding:8px;border:1px solid #ddd">{subject}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Name</td><td style="padding:8px;border:1px solid #ddd">{esc_name}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Email</td><td style="padding:8px;border:1px solid #ddd"><a href="mailto:{esc_email}">{esc_email}</a></td></tr>
+        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Phone</td><td style="padding:8px;border:1px solid #ddd">{esc_phone}</td></tr>
+        <tr><td style="padding:8px;border:1px solid #ddd;font-weight:700">Subject</td><td style="padding:8px;border:1px solid #ddd">{esc_subject}</td></tr>
       </table>
-      <p style="margin-top:16px;white-space:pre-wrap">{message}</p>
-      <p style="color:#888;font-size:12px">Reply directly to this email to reach {name}. Receiver: sanjaygl2006@gmail.com</p>
+      <p style="margin-top:16px;white-space:pre-wrap">{esc_message}</p>
+      <p style="color:#888;font-size:12px">Reply directly to this email to reach {esc_name}. Receiver: {html_mod.escape(CONTACT_RECEIVER)}</p>
     </div>
     """
 
@@ -340,8 +492,8 @@ def forward_contact_email(name, email, subject, message, phone=""):
             msg = MIMEMultipart("alternative")
             msg["From"] = f"Portfolio Contact <{smtp_user}>"
             msg["To"] = CONTACT_RECEIVER
-            msg["Subject"] = f"[Portfolio Direct Message] {subject} — {name}"
-            msg["Reply-To"] = email
+            msg["Subject"] = f"[Portfolio Direct Message] {safe_mail_header_subject} — {safe_mail_header_name}"
+            msg["Reply-To"] = safe_mail_header_email
             msg.attach(MIMEText(text_body, "plain"))
             msg.attach(MIMEText(html_body, "html"))
             if smtp_port == 465:
@@ -397,16 +549,15 @@ KNOWLEDGE_BASE = {
     "sentinelai": "SentinelAI is a cyber threat early-warning intelligence system that placed 6th–7th in a state-level hackathon, featuring multi-agent security threat scanning.",
     "meluha_ai": "Meluha AI is Sanjay's flagship ambition to architect a sovereign Indian AI model trained from scratch without external API keys, alongside a scalable Public API platform.",
     "projects": "I built DataGauge (2026), Accident Risk Prediction (2026), Sai AI Assistant (2026), AI Agent using Google API (2025), Surya Chatbot, Kai Assistant, InvoiceGuard, SentinelAI, PureWeaves, Placement Pro, and Vibe Chat.",
-    "experience": "Yes. I completed a Web Development Internship with Oasis Infobyte (Star Performer, AICTE OIB-SIP, Feb–Mar 2026), and I am currently working as an AI, ML & Python Developer Intern at Milano Infotech in Shivamogga (offline, Aug 2026 – Present).",
-    "volunteer": "Sanjay is an active NSS Volunteer (2023 – Present) at PES IAMS Shivamogga participating in community service, and a YFS Volunteer (Mera Yuva Bharat) (2024 – Present) recognized with a Certificate of Recognition by the Ministry of Youth Affairs & Sports.",
+    "experience": "Yes. I completed a Web Development Internship with Oasis Infobyte (Star Performer, AICTE OIB-SIP, 05/02/2026 – 15/03/2026, ID: OIB/F1/IP353), completed a Graduate Trainee programme in Python with AI and ML at Abeyaantrix Engineering Solutions (06/08/2026 – 10/10/2026), and I am currently working as an AI, ML & Python Developer Intern at Milano Infotech in Shivamogga (offline, Aug 2026 – Present).",
     "cybersecurity": "I practice vulnerability assessments, secure API routing, and security scanning with Kali Linux, Wireshark, and Nmap, with a strong focus on defensive application architecture.",
     "ai": "I implement computer vision and deep learning pipelines with OpenCV and YOLOv8, optimize workflows with Gemini API and OpenAI pathways, and design autonomous AI agent architectures.",
     "leadership": "I build technical event platforms, share developer guides on GitHub, and organize educational tech content.",
     "strengths": "I combine rapid full-stack execution with disciplined architecture, clean database design, and real problem-solving drive.",
-    "hobbies": "Outside of programming, I enjoy cybersecurity, computer networking, fish keeping and aquarium care, trekking, historical travel, electronics & components, and AI automation.",
+    "hobbies": "Outside of programming, I enjoy playing Ludo, fish keeping and breeding, creating websites, cycling, visiting tourist and historical places, visiting temples, cooking, midbrain activity, and exploring cybersecurity and AI automation.",
     "career goals": "My goal is to excel as a Senior Full Stack AI Engineer & AI Workflow Engineer, architecting scalable digital products that deliver real user and enterprise value.",
-    "who are you": "I am Sanjay G. L.'s personal AI Portfolio Assistant. Sanjay specializes in Full Stack Web Development, AI Agent Engineering, and building AI‑integrated web applications with 70+ certifications.",
-    "tell me about yourself": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 70+ certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
+    "who are you": "I am Sanjay G. L.'s personal AI Portfolio Assistant. Sanjay specializes in Full Stack Web Development, AI Agent Engineering, and building AI‑integrated web applications with 86 certifications.",
+    "tell me about yourself": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
     "pureweaves": "PureWeaves is a handmade saree accessories brand founded by Sanjay, blending entrepreneurship with modern e-commerce technology.",
     "skills": "Sanjay's skills: Python, JavaScript (ES6+), React.js, Node.js, Electron.js, Flask, FastAPI, PHP, HTML5, CSS3, Bootstrap, SQL, MySQL, PostgreSQL, SQLite, C, C++, Java, Docker, Kubernetes, AI/ML, and Cyber Security.",
     "programming languages": "Sanjay works with Python, JavaScript ES6+, C, C++, Java, PHP, and SQL.",
@@ -415,18 +566,61 @@ KNOWLEDGE_BASE = {
     "freelance": "Yes! Sanjay is open to freelance web development, AI workflow integration, and software projects, as well as full-time internships.",
     "contact": "You can contact Sanjay directly via email at sanjaygl2006@gmail.com, call/WhatsApp at +91 8123981877, or connect via LinkedIn, GitHub, Facebook, and Salesforce Trailhead.",
     "from": "Sanjay is from Shivamogga (Shimoga), Karnataka, India.",
-    "why hire": "Sanjay brings strong problem-solving skills, hands-on experience in full-stack web and AI development, 70+ certifications, a passion for clean code, and a proven track record of shipping production-ready software."
+    "why hire": "Sanjay brings strong problem-solving skills, hands-on experience in full-stack web and AI development, 86 certifications, a passion for clean code, and a proven track record of shipping production-ready software."
 }
 
 # ----------------- DYNAMIC KNOWLEDGE & LLM AGENT ENGINE -----------------
 _agent_knowledge_cache = None
+_agent_manifest_hash = None
 
 def load_trained_knowledge():
     """
-    Automatically trains and indexes portfolio data from knowledge.json,
-    identity.json, and projects catalog for the AI Chatbot.
+    Loads the trained AI agent index from the compressed agent_dataset/sanjay_dataset.json.gz.
+    Automatically rebuilds the compressed dataset locally whenever source JSON/TXT files change.
     """
-    global _agent_knowledge_cache
+    global _agent_knowledge_cache, _agent_manifest_hash
+
+    try:
+        from agent_dataset.build_dataset import load_compressed_dataset, is_dataset_fresh, MANIFEST_PATH
+        fresh = is_dataset_fresh()
+        if _agent_knowledge_cache is not None and (os.environ.get("VERCEL") or fresh):
+            return _agent_knowledge_cache
+
+        dataset = load_compressed_dataset(auto_update=True)
+        qna = []
+        for pair in dataset.get('qna', []):
+            q = pair.get('question', '').strip()
+            a = pair.get('answer', '').strip()
+            if q and a:
+                tokens = [w.lower() for w in re.findall(r'\b[a-zA-Z0-9_]{3,}\b', q)]
+                qna.append({'tokens': tokens, 'question': q, 'answer': a})
+
+        # Add compact project lookup entries so the agent can answer about any of the 117 projects
+        for proj in dataset.get('projects', []):
+            title = str(proj.get('title', '')).strip()
+            desc = str(proj.get('description', '')).strip()
+            if title and desc:
+                tech = ", ".join(proj.get('tech', [])[:6])
+                live = proj.get('live', '')
+                ans = f"<strong>{html_mod.escape(title)}</strong>: {html_mod.escape(desc)}"
+                if tech:
+                    ans += f" (Stack: {html_mod.escape(tech)})"
+                if isinstance(live, str) and live.startswith(('https://', 'http://')):
+                    ans += f" — <a href='{html_mod.escape(live)}' target='_blank' rel='noopener noreferrer'>Link</a>"
+                tokens = [w.lower() for w in re.findall(r'\b[a-zA-Z0-9_]{3,}\b', title + ' ' + str(proj.get('repoName', '')))]
+                qna.append({'tokens': tokens, 'question': title, 'answer': ans})
+
+        _agent_knowledge_cache = qna
+        if os.path.exists(MANIFEST_PATH):
+            try:
+                with open(MANIFEST_PATH, 'r', encoding='utf-8') as mf:
+                    _agent_manifest_hash = json.load(mf).get('updated_at')
+            except Exception:
+                pass
+        return qna
+    except Exception as e:
+        print(f"[AGENT DATASET] Falling back to raw JSON load: {e}")
+
     if _agent_knowledge_cache is not None:
         return _agent_knowledge_cache
 
@@ -434,7 +628,7 @@ def load_trained_knowledge():
     qna = []
 
     # 1. Primary Knowledge Base (Q&A Pairs)
-    k_path = os.path.join(base_path, 'knowledge.json')
+    k_path = os.path.join(DATA_DIR, 'knowledge.json')
     if os.path.exists(k_path):
         try:
             with open(k_path, 'r', encoding='utf-8') as f:
@@ -476,7 +670,7 @@ def load_trained_knowledge():
                 qna.append({
                     'tokens': ['who', 'sanjay', 'about', 'introduce', 'profile', 'name', 'specialize', 'yourself', 'pureweaves'],
                     'question': "Who is Sanjay G. L.?",
-                    'answer': "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 70+ certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology."
+                    'answer': "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology."
                 })
         except Exception as e:
             print(f"Error indexing identity.json: {e}")
@@ -484,7 +678,7 @@ def load_trained_knowledge():
     _agent_knowledge_cache = qna
     return qna
 
-def get_fallback_reply(message, proj_count=100, cert_count=70):
+def get_fallback_reply(message, proj_count=117, cert_count=86):
     msg = message.lower().strip()
     qna = load_trained_knowledge()
 
@@ -515,7 +709,7 @@ def get_fallback_reply(message, proj_count=100, cert_count=70):
             "I specialize in <strong>Full Stack Web Development</strong>, <strong>Frontend Engineering</strong>, "
             "and building <strong>AI‑integrated web applications</strong>. I actively use AI workflows in my daily "
             "development process and have hands‑on experience in database design and management.<br><br>"
-            "With <strong>70+ certifications</strong> — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, "
+            "With <strong>86 certifications</strong> — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, "
             "and SQL — I have completed corporate workshops, web development internships, and volunteer initiatives.<br><br>"
             "I also run <strong>PureWeaves</strong>, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology."
         )
@@ -653,16 +847,29 @@ def enforce_https_and_track_visit():
     except Exception as err:
         print(f"before_request error: {err}")
 
+def _allowed_origins():
+    base = {'https://sanjaygl.vercel.app'}
+    extra = os.environ.get('ALLOWED_ORIGINS', '')
+    for o in extra.split(','):
+        o = o.strip().rstrip('/')
+        if o.startswith('https://'):
+            base.add(o)
+    if not IS_PRODUCTION:
+        base.update({'http://localhost:5000', 'http://localhost:5001', 'http://127.0.0.1:5000', 'http://127.0.0.1:5001'})
+    return base
+
 @app.after_request
 def add_security_headers(response):
-    allowed_origin = 'https://sanjaygl.vercel.app'
-    req_origin = request.headers.get('Origin', '')
-    if req_origin in (allowed_origin, 'http://localhost:5000', 'http://localhost:5001', 'http://127.0.0.1:5000') or req_origin.startswith('http://10.') or req_origin.startswith('http://192.168.'):
+    allowed = _allowed_origins()
+    default_origin = 'https://sanjaygl.vercel.app'
+    req_origin = request.headers.get('Origin', '').rstrip('/')
+    if req_origin in allowed:
         response.headers['Access-Control-Allow-Origin'] = req_origin
     else:
-        response.headers['Access-Control-Allow-Origin'] = allowed_origin
+        response.headers['Access-Control-Allow-Origin'] = default_origin
+    response.headers['Vary'] = 'Origin'
     response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
-    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With, Authorization, X-API-Key'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'SAMEORIGIN'
     response.headers['X-XSS-Protection'] = '1; mode=block'
@@ -683,26 +890,24 @@ def add_security_headers(response):
         response.headers['Expires'] = '0'
     elif request.path.endswith(('.css', '.js')):
         response.headers['Cache-Control'] = 'no-cache, must-revalidate'
-    elif request.path.endswith(('.woff2', '.png', '.jpg', '.jpeg', '.svg', '.ico')):
+    elif request.path.endswith(('.woff2', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico')):
         response.headers['Cache-Control'] = 'public, max-age=86400'
     elif response.mimetype == 'text/html':
         response.headers['Cache-Control'] = 'no-cache, must-revalidate'
-    if request.is_secure:
-        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    if request.is_secure or request.headers.get('X-Forwarded-Proto', '').lower() == 'https' or IS_PRODUCTION:
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains; preload'
     return response
 
 @app.errorhandler(405)
 def handle_405_error(e):
     if request.method == 'OPTIONS':
         res = make_response('', 200)
-        req_origin = request.headers.get('Origin', '')
-        allowed_origin = 'https://sanjaygl.vercel.app'
-        if req_origin in (allowed_origin, 'http://localhost:5000', 'http://localhost:5001', 'http://127.0.0.1:5000'):
-            res.headers['Access-Control-Allow-Origin'] = req_origin
-        else:
-            res.headers['Access-Control-Allow-Origin'] = allowed_origin
+        allowed = _allowed_origins()
+        req_origin = request.headers.get('Origin', '').rstrip('/')
+        res.headers['Access-Control-Allow-Origin'] = req_origin if req_origin in allowed else 'https://sanjaygl.vercel.app'
+        res.headers['Vary'] = 'Origin'
         res.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
-        res.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With'
+        res.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With, Authorization, X-API-Key'
         return res
     return jsonify({
         "status": "error",
@@ -735,7 +940,7 @@ def index():
                 "certificates": "/api/certificates [GET]"
             }
         }), 200
-    return send_from_directory(BASE_DIR, "index.html")
+    return send_from_directory(FRONTEND_DIR, "index.html")
 
 @app.route("/sitemap.xml")
 def serve_sitemap():
@@ -748,32 +953,26 @@ def serve_crq_optimize():
 
 @app.route("/projects/<slug>")
 def project_detail(slug):
+    # Strictly validate slug to prevent path/IDOR probing
+    if not re.match(r"^[a-zA-Z0-9_-]{1,100}$", slug):
+        return "Project not found", 404
     try:
-        # Load projects data to find the one matching the slug
-        import json
-        projects_file = os.path.join(BASE_DIR, 'js', 'projectsData.js')
-        with open(projects_file, 'r', encoding='utf-8') as f:
-            content = f.read()
-            # simple extraction since it's a JS object array
-            import re
-            json_str = re.search(r'const\s+projectsData\s*=\s*(\[.*\]);', content, re.DOTALL)
-            if json_str:
-                projects = json.loads(json_str.group(1))
-            else:
-                return "Project not found", 404
-        
-        project = next((p for p in projects if p.get('id') == slug or str(p.get('id')).lower().replace(' ', '-') == slug.lower()), None)
+        # Load projects data from canonical JSON source
+        projects = load_projects_data()
+        project = next(
+            (p for p in projects if str(p.get('id')) == slug or str(p.get('repoName', '')).lower() == slug.lower()),
+            None
+        )
         if not project:
             return "Project not found", 404
             
-        # Create a simple SEO-friendly HTML string for the project
-        # Escape all user-facing fields to prevent XSS
+        # Escape all fields to prevent XSS
         title = html_mod.escape(project.get('title', 'Project'))
-        desc = html_mod.escape(project.get('desc', ''))
+        desc = html_mod.escape(project.get('description', project.get('desc', '')))
         tech = html_mod.escape(", ".join(project.get('tech', [])))
         image = html_mod.escape(project.get('image', ''))
-        github = html_mod.escape(project.get('github', ''))
-        live = html_mod.escape(project.get('live', ''))
+        live_raw = str(project.get('live', ''))
+        live = html_mod.escape(live_raw) if live_raw.startswith(('https://', 'http://')) else ''
         safe_slug = html_mod.escape(slug)
         
         tech_badges = "".join([f'<span class="tech">{html_mod.escape(t)}</span>' for t in project.get('tech', [])])
@@ -821,12 +1020,12 @@ def project_detail(slug):
 </html>"""
         return page_html, 200
     except Exception as e:
-        print(f"Error serving project details: {{e}}")
+        print(f"Error serving project details: {e}")
         return "Internal Server Error", 500
 
 @app.route("/robots.txt")
 def serve_robots():
-    return send_from_directory(BASE_DIR, "robots.txt", mimetype="text/plain")
+    return send_from_directory(FRONTEND_DIR, "robots.txt", mimetype="text/plain")
 
 BLOCKED_EXTENSIONS = {
     '.py', '.pyc', '.env', '.db', '.sqlite', '.sqlite3', '.sql',
@@ -860,34 +1059,47 @@ def serve_static(path):
 
     try:
         # 3. Check strictly whitelisted root assets (e.g. favicon.ico, manifest.json, robots.txt, sitemap.xml)
+        if path == 'sitemap.xml':
+            return send_from_directory(BASE_DIR, 'sitemap.xml', mimetype="application/xml")
+        if path == 'knowledge.json':
+            return send_from_directory(DATA_DIR, 'knowledge.json', mimetype="application/json")
         if path in ALLOWED_ROOT_FILES:
-            full_path = os.path.normpath(os.path.join(BASE_DIR, path))
-            if is_safe_path(BASE_DIR, full_path) and os.path.isfile(full_path):
-                return send_from_directory(BASE_DIR, path)
+            full_path = os.path.normpath(os.path.join(FRONTEND_DIR, path))
+            if is_safe_path(FRONTEND_DIR, full_path) and os.path.isfile(full_path):
+                return send_from_directory(FRONTEND_DIR, path)
 
         # 4. Check explicit clean HTML routes (e.g. /projects -> projects.html, /privacy -> privacy.html, /index -> index.html)
         clean_name = path[:-5] if path.endswith(".html") else path
         if clean_name in ['projects', 'privacy', 'index']:
             html_file = clean_name + ".html"
-            html_candidate = os.path.join(BASE_DIR, html_file)
+            html_candidate = os.path.join(FRONTEND_DIR, html_file)
             if os.path.isfile(html_candidate):
-                return send_from_directory(BASE_DIR, html_file)
+                return send_from_directory(FRONTEND_DIR, html_file)
 
         # 5. Check authorized static subdirectories (supports both unprefixed and subfolder-prefixed requests)
         if ext in ALLOWED_STATIC_EXTENSIONS:
             rel_path = path[7:] if path.startswith("static/") else path
-            # Check direct relative path if prefixed with authorized directory
             first_segment = rel_path.split("/")[0] if "/" in rel_path else ""
-            if first_segment in ["js", "assets", "css", "data", "static"]:
+            if first_segment == "data":
                 candidate = os.path.normpath(os.path.join(BASE_DIR, rel_path))
-                if is_safe_path(BASE_DIR, candidate) and os.path.isfile(candidate):
+                if is_safe_path(DATA_DIR, candidate) and os.path.isfile(candidate):
+                    candidate_dir, candidate_file = os.path.split(candidate)
+                    return send_from_directory(candidate_dir, candidate_file)
+            if first_segment in ["js", "assets", "css", "static"]:
+                candidate = os.path.normpath(os.path.join(FRONTEND_DIR, rel_path))
+                if is_safe_path(FRONTEND_DIR, candidate) and os.path.isfile(candidate):
                     candidate_dir, candidate_file = os.path.split(candidate)
                     return send_from_directory(candidate_dir, candidate_file)
 
             # Check unprefixed paths across authorized subfolders
-            for subfolder in ["js", "assets", "css", "data", "static"]:
-                candidate = os.path.normpath(os.path.join(BASE_DIR, subfolder, rel_path))
-                if is_safe_path(BASE_DIR, candidate) and os.path.isfile(candidate):
+            for base_search, subfolder in [
+                (FRONTEND_DIR, "js"),
+                (FRONTEND_DIR, "assets"),
+                (FRONTEND_DIR, "css"),
+                (DATA_DIR, ""),
+            ]:
+                candidate = os.path.normpath(os.path.join(base_search, subfolder, rel_path)) if subfolder else os.path.normpath(os.path.join(base_search, rel_path))
+                if is_safe_path(base_search, candidate) and os.path.isfile(candidate):
                     candidate_dir, candidate_file = os.path.split(candidate)
                     return send_from_directory(candidate_dir, candidate_file)
 
@@ -899,37 +1111,50 @@ def serve_static(path):
 
 @app.route("/js/projectsData.js")
 def serve_projects_js():
-    js_path = os.path.join(BASE_DIR, "js", "projectsData.js")
+    js_path = os.path.join(FRONTEND_DIR, "js", "projectsData.js")
     if os.path.exists(js_path):
-        return send_from_directory(os.path.join(BASE_DIR, "js"), "projectsData.js", mimetype="text/javascript")
+        return send_from_directory(os.path.join(FRONTEND_DIR, "js"), "projectsData.js", mimetype="text/javascript")
     return "console.error('projectsData.js not found');", 404
 
 @app.route("/api/projects", methods=["GET"])
 def get_projects_api():
+    limited = check_api_rate_limit()
+    if limited:
+        return limited
     projects = load_projects_data()
     return jsonify(projects)
 
 @app.route("/api/certificates", methods=["GET"])
 def get_certificates_api():
+    limited = check_api_rate_limit()
+    if limited:
+        return limited
     return jsonify({
-        "total": 88,
+        "total": 86,
         "featured": [
             "OpenAI Academy — Apply AI at Work (Pathway Completion Certificate · ID: 198187379)",
             "OpenAI Academy — AI Foundations Badge",
-            "AI-Powered Shopping ads Certification — Google Skillshop",
-            "AI and Machine Learning Essentials — DeepLearning.AI",
-            "Cybersecurity Fundamentals — Cisco Networking Academy",
-            "HackerRank — JavaScript, SQL, Java, CSS, Python",
-            "Data Structures and Algorithms in Java — Coding Ninjas",
-            "Safe & Responsible Use of AI Quiz — MeitY / ISEA / Digital India"
+            "Microsoft — Azure Fundamentals (AZ-900)",
+            "Microsoft — Get Started with Microsoft Copilot",
+            "IBM SkillsBuild — Cybersecurity Fundamentals",
+            "Tech Mahindra Foundation (Skill India Digital Hub) — Cybersecurity",
+            "Cursa — Create an E-commerce Website using PHP and MySQL",
+            "DeepLearning.AI — AI and Machine Learning Essentials",
+            "Cisco Networking Academy — Cybersecurity Fundamentals & Python",
+            "HackerRank — SQL (Basic), Python, JavaScript, Java, CSS",
+            "Coding Ninjas — DSA in Java",
+            "NPTEL — Database Management Systems"
         ]
     })
 
 @app.route("/api/stats", methods=["GET"])
 def get_stats():
+    limited = check_api_rate_limit()
+    if limited:
+        return limited
     projects = load_projects_data()
-    proj_count = len(projects) or 28
-    cert_count = 88
+    proj_count = len(projects) or 117
+    cert_count = 86
     featured_count = len([p for p in projects if p.get("featured")])
     ai_count = len([p for p in projects if "AI" in p.get("category", "") or "ML" in p.get("category", "")])
     ml_count = len([p for p in projects if "ML" in p.get("category", "") or "Machine Learning" in p.get("title", "")])
@@ -940,7 +1165,7 @@ def get_stats():
         "certificates": cert_count,
         "visits": 1660,
         "featured_projects": featured_count or 6,
-        "ai_projects": ai_count or 24,
+        "ai_projects": ai_count or 29,
         "ml_projects": ml_count or 6,
         "ai_assistants": assistants_count or 2,
         "live_deployments": 8,
@@ -949,11 +1174,14 @@ def get_stats():
 
 @app.route("/api/about", methods=["GET"])
 def get_about():
+    limited = check_api_rate_limit()
+    if limited:
+        return limited
     try:
-        proj_count = len(load_projects_data()) or 89
+        proj_count = len(load_projects_data()) or 117
     except Exception:
-        proj_count = 89
-    cert_count = 88
+        proj_count = 117
+    cert_count = 86
 
     return jsonify({
         "name": "Sanjay G. L.",
@@ -973,23 +1201,23 @@ def get_about():
 
 @app.route("/api/contact", methods=["POST"])
 def handle_contact():
-    # Rate Limiting
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+    # Rate Limiting (spoof-resistant IP extraction)
+    ip = get_client_ip()
     if not contact_limiter.check(ip):
         return jsonify({"status": "error", "message": "Rate limit exceeded. Please submit at most 3 messages per hour."}), 429
 
-    data = request.get_json() or request.form or {}
+    data = request.get_json(silent=True) or request.form or {}
     
     # 1. Honeypot Spam Protection
     if data.get("botcheck"):
         print("[CONTACT FORM] Blocked bot submission via honeypot.")
         return jsonify({"status": "error", "message": "Spam detected."}), 400
         
-    name = sanitize_input(data.get("name", ""))
-    email = sanitize_input(data.get("email", ""))
-    subject = sanitize_input(data.get("subject", ""))
-    message = sanitize_input(data.get("message", ""))
-    phone = sanitize_input(data.get("phone", ""))
+    name = strip_header_newlines(sanitize_input(data.get("name", ""), max_len=100))
+    email = strip_header_newlines(sanitize_input(data.get("email", ""), max_len=254))
+    subject = strip_header_newlines(sanitize_input(data.get("subject", ""), max_len=200))
+    message = sanitize_input(data.get("message", ""), max_len=5000)
+    phone = strip_header_newlines(sanitize_input(data.get("phone", ""), max_len=30))
     
     # 2. Server-side Validation
     if not name or len(name) < 2:
@@ -1050,27 +1278,28 @@ def handle_contact():
 
 @app.route("/api/agent", methods=["POST"])
 def agent_chat():
-    # Rate Limiting
-    ip = request.headers.get("X-Forwarded-For", request.remote_addr)
+    # Rate Limiting (spoof-resistant IP extraction)
+    ip = get_client_ip()
     if not agent_limiter.check(ip):
         return jsonify({"reply": "Rate limit exceeded. Please wait a moment before sending more messages."}), 429
 
-    data = request.get_json() or {}
-    message = sanitize_input(data.get("message", ""))
-    session_id = sanitize_input(data.get("session_id", "default_session"))
+    data = request.get_json(silent=True) or {}
+    message = sanitize_input(data.get("message", ""), max_len=1000)
+    raw_session = sanitize_input(data.get("session_id", "default_session"), max_len=64)
+    session_id = raw_session if re.match(r"^[a-zA-Z0-9_-]{1,64}$", raw_session) else "default_session"
 
     if not message:
         return jsonify({"reply": "Please send a message."}), 400
 
     try:
-        proj_count = Project.query.count() or 28
+        proj_count = len(load_projects_data()) or 117
     except Exception:
-        proj_count = 28
-    cert_count = 88
+        proj_count = 117
+    cert_count = 86
 
     reply_text = get_fallback_reply(message, proj_count, cert_count)
 
-    # Save conversation using ORM
+    # Save conversation using ORM & update repeated-question learning stats
     try:
         conv = AgentConversation(
             session_id=session_id,
@@ -1083,9 +1312,141 @@ def agent_chat():
         db.session.rollback()
         print(f"Database error saving conversation: {e}")
 
-    # Logging removed
+    record_question_stat(message)
 
     return jsonify({"reply": reply_text})
+
+# ----------------- COOKIE CONSENT (PRIVACY-RESPECTING) -----------------
+@app.route("/api/consent", methods=["POST"])
+def record_cookie_consent():
+    if not consent_limiter.check(get_client_ip()):
+        return jsonify({"status": "error", "message": "Rate limit exceeded."}), 429
+    data = request.get_json(silent=True) or {}
+    status = str(data.get("status", "")).lower().strip()
+    if status not in ("accepted", "declined"):
+        return jsonify({"status": "error", "message": "Invalid consent status."}), 400
+    if status == "declined":
+        # Respect opt-out: do not store IP address or cookie metadata
+        return jsonify({"status": "ok", "stored": False})
+    try:
+        page = sanitize_input(data.get("page", "/"), max_len=120)
+        cookies_snapshot = sanitize_input(data.get("cookies", ""), max_len=1000)
+        ua = sanitize_input(request.headers.get("User-Agent", ""), max_len=255)
+        entry = CookieConsentLog(
+            consent_status="accepted",
+            ip_address=get_client_ip(),
+            cookies_info=cookies_snapshot or "sanjay_cookie_consent=accepted",
+            user_agent=ua,
+            page=page or "/",
+        )
+        db.session.add(entry)
+        db.session.commit()
+        return jsonify({"status": "ok", "stored": True})
+    except Exception as e:
+        db.session.rollback()
+        print(f"[CONSENT] Error saving consent log: {e}")
+        return jsonify({"status": "error", "message": "Could not save consent."}), 500
+
+# ----------------- HIDDEN ADMIN DASHBOARD (NO PUBLIC BUTTON) -----------------
+@app.route("/admin-console", methods=["GET"])
+def serve_admin_console():
+    return send_from_directory(FRONTEND_DIR, "admin.html")
+
+@app.route("/api/admin/login", methods=["POST"])
+def admin_login():
+    ip = get_client_ip()
+    if not login_limiter.check(ip):
+        return jsonify({"status": "error", "message": "Too many login attempts. Try again in 5 minutes."}), 429
+    data = request.get_json(silent=True) or {}
+    username = sanitize_input(data.get("username", ""), max_len=100)
+    password = str(data.get("password", ""))[:200]
+    ok, err_msg = _verify_admin_credentials(username, password)
+    if err_msg:
+        return jsonify({"status": "error", "message": err_msg}), 503
+    if not ok:
+        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
+    session.clear()
+    session["admin_authenticated"] = True
+    session["admin_user"] = username
+    return jsonify({"status": "ok", "user": username})
+
+@app.route("/api/admin/logout", methods=["POST"])
+def admin_logout():
+    session.clear()
+    return jsonify({"status": "ok"})
+
+@app.route("/api/admin/me", methods=["GET"])
+def admin_me():
+    if session.get("admin_authenticated"):
+        return jsonify({"authenticated": True, "user": session.get("admin_user", "admin")})
+    return jsonify({"authenticated": False}), 401
+
+@app.route("/api/admin/dashboard", methods=["GET"])
+@require_admin_auth
+def admin_dashboard_data():
+    try:
+        chats = AgentConversation.query.order_by(AgentConversation.timestamp.desc()).limit(200).all()
+        top_qs = AgentQuestionStat.query.order_by(AgentQuestionStat.hit_count.desc(), AgentQuestionStat.last_asked.desc()).limit(50).all()
+        consents = CookieConsentLog.query.order_by(CookieConsentLog.timestamp.desc()).limit(200).all()
+        total_chats = AgentConversation.query.count()
+        unique_sessions = len({c.session_id for c in chats})
+        total_consents = CookieConsentLog.query.count()
+        return jsonify({
+            "stats": {
+                "total_chats": total_chats,
+                "unique_sessions": unique_sessions,
+                "tracked_questions": AgentQuestionStat.query.count(),
+                "accepted_consents": total_consents,
+            },
+            "chats": [
+                {
+                    "id": c.id,
+                    "session_id": c.session_id,
+                    "user_message": c.user_message,
+                    "agent_response": re.sub(r"<[^>]+>", "", c.agent_response or ""),
+                    "timestamp": c.timestamp.isoformat() if c.timestamp else "",
+                }
+                for c in chats
+            ],
+            "top_questions": [
+                {
+                    "question": q.sample_question,
+                    "hit_count": q.hit_count,
+                    "last_asked": q.last_asked.isoformat() if q.last_asked else "",
+                }
+                for q in top_qs
+            ],
+            "consents": [
+                {
+                    "id": k.id,
+                    "ip_address": k.ip_address,
+                    "cookies_info": k.cookies_info,
+                    "user_agent": k.user_agent,
+                    "page": k.page,
+                    "timestamp": k.timestamp.isoformat() if k.timestamp else "",
+                }
+                for k in consents
+            ],
+        })
+    except Exception as e:
+        print(f"[ADMIN DASHBOARD] Error: {e}")
+        return jsonify({"status": "error", "message": "Failed to load dashboard data."}), 500
+
+@app.route("/api/admin/rebuild-dataset", methods=["POST"])
+@require_admin_auth
+def admin_rebuild_dataset():
+    global _agent_knowledge_cache
+    if os.environ.get("VERCEL"):
+        return jsonify({"status": "error", "message": "Dataset rebuilds run locally before deploy (Vercel FS is read-only)."}), 400
+    try:
+        from agent_dataset.build_dataset import build_dataset
+        _, manifest = build_dataset()
+        _agent_knowledge_cache = None
+        load_trained_knowledge()
+        return jsonify({"status": "ok", "manifest": manifest})
+    except Exception as e:
+        print(f"[ADMIN REBUILD] Error: {e}")
+        return jsonify({"status": "error", "message": "Dataset rebuild failed."}), 500
 
 @app.route("/chat", methods=["POST"])
 def old_chat():
@@ -1106,14 +1467,16 @@ def health_check():
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    is_debug = os.environ.get("FLASK_DEBUG", "1").lower() in ("1", "true", "yes")
+    # Debug mode is strictly OFF by default and never enabled in production
+    is_debug = (not IS_PRODUCTION) and (os.environ.get("FLASK_DEBUG", "0").lower() in ("1", "true", "yes"))
+    host = "127.0.0.1" if not IS_PRODUCTION else "0.0.0.0"
     try:
-        app.run(host="0.0.0.0", port=port, debug=is_debug)
+        app.run(host=host, port=port, debug=is_debug)
     except OSError as err:
         if "forbidden" in str(err).lower() or "in use" in str(err).lower() or getattr(err, 'winerror', None) == 10013:
             fallback_port = 5001 if port == 5000 else port + 1
             print(f"[SERVER WARN] Port {port} is occupied or restricted. Falling back to port {fallback_port}...")
-            app.run(host="0.0.0.0", port=fallback_port, debug=is_debug)
+            app.run(host=host, port=fallback_port, debug=is_debug)
         else:
             raise err
 

@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-13T05:54:32.688079+00:00",
+  "compressed_file": "agent_dataset/sanjay_dataset.json.gz",
+  "raw_bytes": 122011,
+  "compressed_bytes": 30923,
+  "compression_saved_percent": 74.7,
+  "counts": {
+    "projects": 117,
+    "certifications_total": 86,
+    "certifications_listed": 33,
+    "internships": 3,
+    "hobbies": 10,
+    "qna_pairs": 220
+  },
+  "source_hashes": {
+    "identity": "34c5e2bcc400d2512392a2d45ff0bd3c176aa7d4ce7441fceecadc110331c380",
+    "projects": "6c139d38256d2cf6a90e52214cddc2dc2f71b8bfb54e8a7c47080cb113224d28",
+    "knowledge": "20582b99e68dd064d92f786fd2d77a295a45b0c510a934eb76db625b1a76b774",
+    "personal_profile": "5f8eb75fd42463f7d8f79e578ded4afbe98d07b20a0b6c0949db8e32a35334cf",
+    "skills": "b9a00a4c70b5abdefd6815557a904896092c390f03330f5a97d423e1163d138f",
+    "education": "effb98e631298401808b0aaa86268fff94c67755af55a986fdd00ab7f47b25f4",
+    "system_prompt": "8a8296644393b68a666aaccf7d449e094179f82483eba68089b827b8b914a0f9"
+  }
+}

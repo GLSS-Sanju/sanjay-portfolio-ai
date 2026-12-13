@@ -1,10 +1,14 @@
 import sys
 import os
 
-# Add the project root directory to sys.path to allow importing from the root
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# Add backend/ and project root directories to sys.path
+BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
+ROOT_DIR = os.path.abspath(os.path.join(BACKEND_DIR, '..'))
+for p in (BACKEND_DIR, ROOT_DIR):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
-# Import the Flask app instance from app.py at the root
+# Import the Flask app instance from backend/app.py
 from app import app
 
 # WSGI Middleware to ensure proper routing on Vercel

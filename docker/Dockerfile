@@ -22,9 +22,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Upgrade pip and install Python requirements
-COPY requirements.txt .
+COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r backend/requirements.txt
 
 # Create non-root user for security best practices
 RUN groupadd -g 1001 appgroup && \
@@ -34,7 +34,7 @@ RUN groupadd -g 1001 appgroup && \
 COPY . .
 
 # Ensure writable permissions for database and assets directories
-RUN mkdir -p database assets && \
+RUN mkdir -p database frontend/assets && \
     chown -R appuser:appgroup /app
 
 # Switch to non-root user
@@ -48,4 +48,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request; exit(0 if urllib.request.urlopen('http://localhost:5000/health').getcode() == 200 else 1)"
 
 # Production WSGI server execution with Gunicorn
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-", "app:app"]
+CMD ["gunicorn", "--chdir", "/app/backend", "--bind", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "120", "--access-logfile", "-", "--error-logfile", "-", "app:app"]
