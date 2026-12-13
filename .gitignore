@@ -17,3 +17,4 @@ portfolio.db
 scratch/
 debug_output/
 sample.png
+*.log

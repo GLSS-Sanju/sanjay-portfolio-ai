@@ -19,10 +19,10 @@ Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI a
   1. **Milano Infotech** — AI, ML & Python Developer Intern (`Aug 2026 – Present`)
   2. **Abeyaantrix Engineering Solutions** — Graduate Trainee, Python with AI and ML (`06/08/2026 – 10/10/2026`)
   3. **Oasis Infobyte (AICTE OIB-SIP)** — Web Development & Designing Intern, Star Performer (`05/02/2026 – 15/03/2026`, ID: `OIB/F1/IP353`)
-- **Compressed Auto-Updating AI Dataset (`agent_dataset/`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (~30.9 KB, **74.7% compressed**, **220 Q&A pairs**). Automatically rebuilds locally when any source file hash changes.
+- **Compressed Auto-Updating AI Dataset (`agent_dataset/`) & Built-in Neural Network (`backend/neural_agent.py`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (~30.1 KB, **74.7% compressed**, **211 Q&A pairs**) alongside pre-trained compressed weights (`neural_weights.json.gz` for a pure-Python 2-layer MLP). Automatically rebuilds locally when any source file hash changes.
 - **WebP-Only Visual Assets:** All raster assets in `frontend/assets/` use `.webp` format, including the `1200×630` Open Graph preview card (`og-preview.webp`).
-- **Security Hardening:** Debug mode off by default, strict CORS with `Vary: Origin`, HSTS & security headers (in both Flask and `vercel.json`), spoof-resistant IP rate limiting, input sanitization & length caps, CRLF header protection, Fernet encryption for contact messages, `MAX_CONTENT_LENGTH` (1 MB), hashed admin auth, and constant-time API/webhook signature helpers.
-- **Privacy-Respecting Cookie Consent & Hidden Admin Console:** Visitors can accept or decline optional cookies. IP address & cookie metadata are stored **only** on explicit **Accept**. A hidden admin dashboard (no public button) shows chat history, repeated-question stats, and consented logs.
+- **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, external `admin.js`), `SameSite=Strict` admin sessions with 30m idle / 8h absolute TTL + server-side logout revocation, double-submit CSRF tokens, per-IP + per-username login lockout (`5 / 15m`), NoSQL operator type rejection, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated unit + Playwright E2E CI.
+- **Privacy & DPDP Act 2023 Compliance:** Cookie consent banner logs masked IPv4 (`a.b.c.0`) / hashed IPv6 **only** on explicit **Accept** (nothing on **Decline**), redacts emails/phones in stored chat logs, enforces 90-day retention purge, and provides search, date filters, pagination, deletion, and formula-safe CSV exports in the hidden Admin Console.
 
 ---
 
@@ -39,21 +39,27 @@ portfolio-with-agent/
 ├── frontend/                   # All frontend files
 │   ├── index.html              # Main single-page portfolio
 │   ├── projects.html           # 117-project catalog with filters & search
-│   ├── privacy.html            # Privacy policy page
+│   ├── privacy.html            # Privacy policy page (DPDP Act 2023 aligned)
+│   ├── 404.html                # Custom 404 page
 │   ├── admin.html              # Hidden password-protected admin dashboard
 │   ├── manifest.json           # PWA manifest
-│   ├── robots.txt              # Crawler rules
+│   ├── robots.txt              # Crawler rules (disallows admin)
 │   ├── sw.js                   # Service worker
 │   ├── css/                    # Stylesheets
-│   ├── js/                     # Client logic, AI chat, projectsData.js, cookieConsent.js
+│   ├── js/                     # Client logic, AI chat, admin.js, projectsData.js, cookieConsent.js
 │   └── assets/                 # WebP-only images, images.json, Resume (PDF & DOCX)
 ├── backend/                    # All backend files
 │   ├── app.py                  # Flask API server, security middleware & AI agent engine
+│   ├── neural_agent.py         # Pure-Python 2-layer MLP intent classifier
 │   ├── api/index.py            # Vercel serverless WSGI entry point
 │   ├── requirements.txt        # Python dependencies (Python 3.13+ compatible)
 │   ├── .python-version
 │   ├── .env                    # Local secrets (gitignored — never commit)
 │   └── .env.example            # Example environment variables
+├── tests/                      # Automated security, content & Playwright E2E suites
+│   ├── test_security_and_api.py
+│   └── test_e2e_playwright.py
+├── .github/workflows/ci.yml    # GitHub Actions CI (tests, pip-audit, gitleaks)
 ├── docker/                     # Docker configuration
 │   ├── Dockerfile
 │   ├── docker-compose.yml
@@ -67,7 +73,8 @@ portfolio-with-agent/
 │   └── sanjay_ai_dataset.json
 ├── agent_dataset/              # Compressed AI agent dataset
 │   ├── build_dataset.py        # Auto-builder & SHA-256 freshness checker
-│   ├── sanjay_dataset.json.gz  # Gzip-compressed unified knowledge (~30.9 KB)
+│   ├── sanjay_dataset.json.gz  # Gzip-compressed unified knowledge (~30.1 KB)
+│   ├── neural_weights.json.gz  # Pre-trained compressed MLP weights (~53 KB)
 │   └── dataset_manifest.json   # Source hashes, counts & compression metrics
 ├── sanjay-ai-agent/            # Modular agent profile & system prompt
 │   ├── education.json
@@ -108,11 +115,21 @@ Never commit real secrets to Git. Set these in `backend/.env` locally and in **V
 
 ```env
 ENCRYPTION_KEY=<fernet_key>
+FLASK_SECRET_KEY=<64_char_random_hex>
 ADMIN_USERNAME=<your_admin_username>
 ADMIN_PASSWORD_HASH=<werkzeug_scrypt_hash>
+TRAIN_OWNER_NAME=<owner_name>
+TRAIN_SECRET_HASH=<werkzeug_scrypt_code_hash>
 # Optional:
 # ALLOWED_ORIGINS=https://your-custom-domain.com
 # DATABASE_URL=mysql+pymysql://user:password@host:3306/db
+```
+
+## Automated Tests
+
+```powershell
+python -m unittest discover -s tests -p "test_security*.py" -v
+python tests\test_e2e_playwright.py
 ```
 
 Generate a password hash:
