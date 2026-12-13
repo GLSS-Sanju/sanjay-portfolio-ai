@@ -317,24 +317,42 @@ def decrypt_val(val):
     except Exception:
         return "[Decryption Error]"
 
-# IP-based Rate Limiter
+# IP-based Rate Limiter (bounded memory to prevent memory-exhaustion DoS)
 class SimpleRateLimiter:
-    def __init__(self, limit=5, period=60):
+    def __init__(self, limit=5, period=60, max_keys=5000):
         self.limit = limit
         self.period = period
+        self.max_keys = max_keys
         self.history = defaultdict(list)
-        
+        self._last_prune = time.time()
+
+    def _prune(self, now):
+        if len(self.history) < self.max_keys and (now - self._last_prune) < self.period:
+            return
+        self._last_prune = now
+        expired = [k for k, v in self.history.items() if not v or (now - v[-1]) >= self.period]
+        for k in expired:
+            del self.history[k]
+        if len(self.history) >= self.max_keys:
+            # Drop oldest entries to cap RAM usage under flood attacks
+            for k in list(self.history.keys())[: len(self.history) - self.max_keys + 1]:
+                del self.history[k]
+
     def check(self, ip):
         now = time.time()
-        self.history[ip] = [t for t in self.history[ip] if now - t < self.period]
-        if len(self.history[ip]) >= self.limit:
+        self._prune(now)
+        timestamps = [t for t in self.history.get(ip, ()) if now - t < self.period]
+        if len(timestamps) >= self.limit:
+            self.history[ip] = timestamps
             return False
-        self.history[ip].append(now)
+        timestamps.append(now)
+        self.history[ip] = timestamps
         return True
 
 contact_limiter = SimpleRateLimiter(limit=3, period=3600)  # 3 contact emails per hour per IP
 agent_limiter = SimpleRateLimiter(limit=20, period=60)      # 20 agent messages per minute per IP
 api_limiter = SimpleRateLimiter(limit=60, period=60)        # 60 read API requests per minute per IP
+global_limiter = SimpleRateLimiter(limit=120, period=60)    # 120 dynamic requests per minute per IP (DoS shield)
 login_limiter = SimpleRateLimiter(limit=5, period=300)      # 5 admin login attempts per 5 min per IP
 consent_limiter = SimpleRateLimiter(limit=10, period=60)    # 10 consent writes per min per IP
 
@@ -830,6 +848,20 @@ def enforce_https_and_track_visit():
         if not is_local and not request.is_secure and not app.debug and not app.testing and request.headers.get('X-Forwarded-Proto', 'http') == 'http':
             url = request.url.replace('http://', 'https://', 1)
             return redirect(url, code=301)
+
+        # 1b. Global per-IP DoS throttling (skip static assets)
+        if not app.testing and not request.path.startswith(('/css/', '/js/', '/assets/')):
+            if not global_limiter.check(get_client_ip()):
+                resp = jsonify({"status": "error", "message": "Too many requests. Please slow down."})
+                resp.status_code = 429
+                resp.headers["Retry-After"] = "60"
+                return resp
+
+        # 1c. CSRF Origin check on state-changing POST requests
+        if request.method == 'POST' and request.path.startswith('/api/'):
+            req_origin = request.headers.get('Origin', '').rstrip('/')
+            if req_origin and req_origin not in _allowed_origins():
+                return jsonify({"status": "error", "message": "Forbidden: cross-origin request rejected."}), 403
             
         # 2. Track page visits
         path = request.path
@@ -897,6 +929,21 @@ def add_security_headers(response):
     if request.is_secure or request.headers.get('X-Forwarded-Proto', '').lower() == 'https' or IS_PRODUCTION:
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains; preload'
     return response
+
+@app.errorhandler(413)
+def handle_413_error(e):
+    return jsonify({"status": "error", "code": 413, "message": "Request payload too large (max 1 MB)."}), 413
+
+@app.errorhandler(429)
+def handle_429_error(e):
+    res = jsonify({"status": "error", "code": 429, "message": "Too many requests. Please try again later."})
+    res.status_code = 429
+    res.headers["Retry-After"] = "60"
+    return res
+
+@app.errorhandler(500)
+def handle_500_error(e):
+    return jsonify({"status": "error", "code": 500, "message": "Internal server error."}), 500
 
 @app.errorhandler(405)
 def handle_405_error(e):
