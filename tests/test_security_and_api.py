@@ -1,12 +1,12 @@
-"""Unit & API security/privacy/content test suite for Sanjay Portfolio."""
+"""Unit, API security, privacy, content & resume validation suite for Sanjay Portfolio."""
 import gzip
-import hashlib
-import hmac
 import os
 import re
 import sys
 import unittest
-from datetime import datetime, timedelta, timezone
+import zipfile
+import xml.etree.ElementTree as ET
+from pypdf import PdfReader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BACKEND = os.path.join(ROOT, "backend")
@@ -17,25 +17,23 @@ for p in (BACKEND, ROOT):
 os.environ.setdefault("FLASK_DEBUG", "0")
 import app as app_mod
 
+BAD_CONTENT_RE = re.compile(
+    r"pesiams|pes\s*iams|pes\s+institute|pes\s+pu|jss\s+college|national\s+service\s+scheme|\bnss\b|\byfs\b|youth\s+for\s+seva|mera\s+yuva|volunteer",
+    re.I,
+)
+
 
 class PortfolioSecurityTestSuite(unittest.TestCase):
     def setUp(self):
         app_mod.app.config["TESTING"] = True
         self.client = app_mod.app.test_client()
         for lim in (
-            app_mod.login_limiter,
-            app_mod.login_user_limiter,
             app_mod.train_limiter,
             app_mod.agent_limiter,
             app_mod.agent_session_limiter,
             app_mod.consent_limiter,
-            app_mod.rebuild_limiter,
         ):
             lim.history.clear()
-
-    def _login(self):
-        r = self.client.post("/api/admin/login", json={"username": "Ganga", "password": os.environ.get("TEST_ADMIN_PASS", "Ganga@8123")})
-        return r
 
     def test_security_headers_and_robots(self):
         r = self.client.get("/", headers={"X-Forwarded-Proto": "https"})
@@ -46,14 +44,29 @@ class PortfolioSecurityTestSuite(unittest.TestCase):
         self.assertIn("object-src 'none'", r.headers.get("Content-Security-Policy", ""))
         self.assertIn("frame-ancestors 'none'", r.headers.get("Content-Security-Policy", ""))
 
-        r_adm = self.client.get("/admin-console")
-        self.assertEqual(r_adm.status_code, 200)
-        self.assertEqual(r_adm.headers.get("X-Robots-Tag"), "noindex, nofollow")
-        self.assertIn("no-store", r_adm.headers.get("Cache-Control", ""))
-        self.assertNotIn("'unsafe-inline'", r_adm.headers.get("Content-Security-Policy", "").split("script-src")[1].split(";")[0])
+        r_rob = self.client.get("/robots.txt")
+        self.assertEqual(r_rob.status_code, 200)
+        rob = r_rob.get_data(as_text=True)
+        r_rob.close()
+        self.assertIn("Allow: /", rob)
+        self.assertNotIn("/admin-console", rob)
 
-        rob = self.client.get("/robots.txt").get_data(as_text=True)
-        self.assertIn("Disallow: /admin-console", rob)
+    def test_admin_dashboard_completely_removed(self):
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "frontend", "admin.html")))
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "frontend", "js", "admin.js")))
+
+        for get_path in ("/admin-console", "/admin.html", "/js/admin.js", "/api/admin/dashboard", "/api/admin/me", "/api/admin/login", "/api/admin/export.csv"):
+            res = self.client.get(get_path)
+            self.assertEqual(res.status_code, 404, f"Expected 404 for removed route {get_path}")
+
+        for post_path in ("/api/admin/login", "/api/admin/logout", "/api/admin/learn", "/api/admin/retention", "/api/admin/rebuild-dataset"):
+            res = self.client.post(post_path, json={})
+            self.assertIn(res.status_code, (404, 405), f"Expected 404/405 for removed route {post_path}")
+
+        for rel in ("frontend/index.html", "frontend/projects.html", "frontend/privacy.html", "frontend/js/clean-redesign.js"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                content = f.read()
+            self.assertNotIn("/admin-console", content, f"Removed /admin-console link still present in {rel}")
 
     def test_sensitive_paths_and_404_page(self):
         for path in ("/.env", "/backend/.env", "/backend/app.py", "/database/portfolio.db", "/../backend/.env"):
@@ -62,49 +75,20 @@ class PortfolioSecurityTestSuite(unittest.TestCase):
         self.assertEqual(r404.status_code, 404)
         self.assertIn("404", r404.get_data(as_text=True))
 
-    def test_admin_auth_nosql_lockout_and_revocation(self):
-        self.assertEqual(self.client.get("/api/admin/dashboard").status_code, 401)
-        self.assertEqual(self.client.post("/api/admin/rebuild-dataset").status_code, 401)
-        # NoSQL operator object injection rejected
-        r_nosql = self.client.post("/api/admin/login", json={"username": {"$ne": ""}, "password": {"$ne": ""}})
-        self.assertEqual(r_nosql.status_code, 400)
-
-        # Login lockout after 5 attempts
-        for _ in range(5):
-            self.assertEqual(self.client.post("/api/admin/login", json={"username": "Ganga", "password": "bad"}).status_code, 401)
-        r_lock = self.client.post("/api/admin/login", json={"username": "Ganga", "password": "bad"})
-        self.assertEqual(r_lock.status_code, 429)
-        self.assertEqual(r_lock.headers.get("Retry-After"), "900")
-
-    def test_csrf_and_logout_revocation(self):
-        app_mod.login_limiter.history.clear()
-        app_mod.login_user_limiter.history.clear()
-        r_ok = self._login()
-        self.assertEqual(r_ok.status_code, 200)
-        csrf = r_ok.get_json()["csrf_token"]
-        self.assertTrue(csrf)
-
-        # Grab cookie header before logout
-        cookie_hdr = r_ok.headers.get("Set-Cookie", "").split(";")[0]
-
-        # Missing CSRF blocked
-        self.assertEqual(self.client.post("/api/admin/learn", json={"question": "Q", "answer": "A"}).status_code, 403)
-        # Cross-origin POST blocked
-        self.assertEqual(
-            self.client.post("/api/admin/learn", json={"question": "Q", "answer": "A"}, headers={"Origin": "https://evil.com", "X-CSRF-Token": csrf}).status_code,
-            403,
+    def test_csrf_origin_and_input_validation(self):
+        # Cross-origin POST blocked by Origin/Referer check
+        r_cross = self.client.post(
+            "/api/agent",
+            json={"message": "Who is Sanjay?"},
+            headers={"Origin": "https://evil.com"},
         )
+        self.assertEqual(r_cross.status_code, 403)
 
-        # Valid logout revokes jti server-side
-        r_out = self.client.post("/api/admin/logout", headers={"X-CSRF-Token": csrf})
-        self.assertEqual(r_out.status_code, 200)
-        self.assertEqual(self.client.get("/api/admin/dashboard").status_code, 401)
+        # Non-string JSON parameters rejected
+        r_bad = self.client.post("/api/agent", json={"message": {"$ne": ""}, "session_id": "test"})
+        self.assertEqual(r_bad.status_code, 400)
 
-        # Replay of old cookie rejected by revocation list
-        c2 = app_mod.app.test_client()
-        self.assertEqual(c2.get("/api/admin/dashboard", headers={"Cookie": cookie_hdr}).status_code, 401)
-
-    def test_privacy_ip_masking_pii_redaction_and_retention(self):
+    def test_privacy_ip_masking_pii_redaction_and_decline(self):
         masked = app_mod._mask_ip("203.0.113.45")
         self.assertEqual(masked, "203.0.113.0")
 
@@ -112,10 +96,9 @@ class PortfolioSecurityTestSuite(unittest.TestCase):
         self.assertNotIn("test.user@example.com", redacted)
         self.assertNotIn("9876543210", redacted)
 
-        self.assertEqual(app_mod._csv_safe("=CMD()"), "'=CMD()")
-
         # Decline stores nothing
         r_dec = self.client.post("/api/consent", json={"status": "declined", "page": "/"})
+        self.assertEqual(r_dec.status_code, 200)
         self.assertFalse(r_dec.get_json()["stored"])
 
     def test_prompt_injection_and_secret_filter(self):
@@ -125,13 +108,38 @@ class PortfolioSecurityTestSuite(unittest.TestCase):
         self.assertNotIn("AIza", filtered)
 
     def test_content_rule_zero_college_or_volunteering(self):
-        pat = re.compile(r"pesiams|pes\s*iams|pes\s+institute|pes\s+pu|jss\s+college|national\s+service\s+scheme|\bnss\b|\byfs\b|youth\s+for\s+seva|mera\s+yuva|volunteer", re.I)
         for rel in ("frontend/index.html", "frontend/js/clean-redesign.js", "frontend/js/aiAssistant.js", "data/knowledge.json", "backend/app.py"):
             with open(os.path.join(ROOT, rel), encoding="utf-8", errors="ignore") as f:
                 txt = f.read()
-            self.assertIsNone(pat.search(txt), f"Content violation in {rel}")
-        gz_txt = gzip.open(os.path.join(ROOT, "agent_dataset", "sanjay_dataset.json.gz"), "rb").read().decode("utf-8")
-        self.assertIsNone(pat.search(gz_txt), "Content violation in compressed dataset")
+            self.assertIsNone(BAD_CONTENT_RE.search(txt), f"Content violation in {rel}")
+        with gzip.open(os.path.join(ROOT, "agent_dataset", "sanjay_dataset.json.gz"), "rb") as gf:
+            gz_txt = gf.read().decode("utf-8")
+        self.assertIsNone(BAD_CONTENT_RE.search(gz_txt), "Content violation in compressed dataset")
+
+    def test_resume_docx_and_pdf_format_and_content(self):
+        docx_path = os.path.join(ROOT, "frontend", "assets", "Sanjay_GL_Resume.docx")
+        pdf_path = os.path.join(ROOT, "frontend", "assets", "Sanjay_GL_Resume.pdf")
+        self.assertTrue(os.path.isfile(docx_path))
+        self.assertTrue(os.path.isfile(pdf_path))
+
+        # Validate DOCX OOXML format & clean tab-aligned single-column layout (no tables)
+        with zipfile.ZipFile(docx_path, "r") as z:
+            self.assertIsNone(z.testzip())
+            root = ET.fromstring(z.read("word/document.xml"))
+        ns = {"w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"}
+        self.assertEqual(len(root.findall(".//w:tbl", ns)), 0, "Word resume must use clean tab-aligned paragraphs, not cramped tables")
+        docx_txt = "\n".join("".join(t.text or "" for t in p.findall(".//w:t", ns)) for p in root.findall(".//w:p", ns))
+
+        reader = PdfReader(pdf_path)
+        self.assertEqual(len(reader.pages), 2, "Resume PDF must be cleanly balanced across 2 pages")
+        pdf_txt = "\n".join(pg.extract_text() or "" for pg in reader.pages)
+
+        for label, txt in (("DOCX", docx_txt), ("PDF", pdf_txt)):
+            for required in ("linkedin.com/in/sanjaygl3006", "Milano Infotech", "Abeyaantrix Engineering Solutions", "Oasis Infobyte", "86", "117"):
+                self.assertIn(required, txt, f"{label} missing {required!r}")
+            for forbidden in ("b86631336", "Milana", "74+", "88+", "MongoDB"):
+                self.assertNotIn(forbidden.lower(), txt.lower(), f"{label} contains forbidden/stale string {forbidden!r}")
+            self.assertIsNone(BAD_CONTENT_RE.search(txt), f"Content violation in {label}")
 
 
 if __name__ == "__main__":

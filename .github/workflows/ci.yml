@@ -10,8 +10,6 @@ jobs:
   test-and-audit:
     runs-on: ubuntu-latest
     env:
-      ADMIN_USERNAME: ci_admin
-      ADMIN_PASSWORD_HASH: scrypt:32768:8:1$abcdefghijklmnop$8d3c9f7e5c5f8b37b17b6b29a2e2c8a290677a96045fb85c6b0e0f10d4f82e6a736e6d1a4b6136b15c829f5f5e5305a5d49c89f544e347e85d87d7db7f883177
       FLASK_SECRET_KEY: ci-ephemeral-secret-key-for-tests-only
       ENCRYPTION_KEY: ""
     steps:

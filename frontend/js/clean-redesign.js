@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
       { ring: 3, icon: 'devicon-github-original' },
       { ring: 3, icon: 'devicon-vscode-plain colored' },
       { ring: 3, icon: 'devicon-figma-plain colored' },
-      { ring: 3, icon: 'fa-solid fa-lock', href: '/admin-console' }
+      { ring: 3, icon: 'fa-solid fa-shield-halved' }
     ];
 
     [1, 2, 3].forEach(ringNum => {
@@ -198,15 +198,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
       items.forEach((item, index) => {
         const startAngle = (360 / items.length) * index;
-        const el = document.createElement(item.href ? 'a' : 'div');
+        const el = document.createElement('div');
         el.className = 'orbit-icon';
-        if (item.href) {
-          el.href = item.href;
-          el.setAttribute('aria-label', 'Security');
-          el.style.color = 'inherit';
-          el.style.textDecoration = 'none';
-          el.style.cursor = 'pointer';
-        }
         el.innerHTML = `<i class="${item.icon}"></i>`;
         orbitWrap.appendChild(el);
 

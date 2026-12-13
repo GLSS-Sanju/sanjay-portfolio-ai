@@ -1,14 +1,9 @@
 import os
 import sys
 import re
-import csv
-import io
 import uuid
 import hmac
 import hashlib
-import secrets
-import threading
-import functools
 import urllib.request
 import urllib.parse
 import json
@@ -17,7 +12,7 @@ import shutil
 import html as html_mod
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
-from flask import Flask, render_template, send_from_directory, request, jsonify, redirect, make_response, session, g
+from flask import Flask, render_template, send_from_directory, request, jsonify, redirect, make_response, g
 from werkzeug.security import check_password_hash
 # pyrefly: ignore [missing-import]
 from flask_sqlalchemy import SQLAlchemy
@@ -65,30 +60,7 @@ app = Flask(__name__, static_folder=None)
 # Security & request-size hardening
 IS_PRODUCTION = bool(os.environ.get("VERCEL")) or os.environ.get("FLASK_ENV", "").lower() == "production"
 app.config['MAX_CONTENT_LENGTH'] = 1 * 1024 * 1024  # 1 MB max request body
-app.config['SESSION_COOKIE_HTTPONLY'] = True
-app.config['SESSION_COOKIE_SAMESITE'] = 'Strict'
-app.config['SESSION_COOKIE_SECURE'] = IS_PRODUCTION
-app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(hours=8)
-SESSION_IDLE_SECONDS = 1800  # 30 minutes idle timeout
-SESSION_ABSOLUTE_SECONDS = 28800  # 8 hours absolute timeout
-
-def _resolve_secret_key():
-    explicit = os.environ.get("FLASK_SECRET_KEY", "").strip()
-    if explicit:
-        return explicit
-    # Derive a consistent secret across Vercel serverless instances from configured secret env vars
-    seed_parts = [
-        os.environ.get("ADMIN_PASSWORD_HASH", "").strip(),
-        os.environ.get("ADMIN_PASSWORD", "").strip(),
-        os.environ.get("ENCRYPTION_KEY", "").strip(),
-        os.environ.get("ADMIN_USERNAME", "").strip(),
-    ]
-    seed = "|".join(p for p in seed_parts if p)
-    if seed:
-        return hashlib.sha256(("sanjay-session:" + seed).encode("utf-8")).hexdigest()
-    return os.urandom(32).hex()
-
-app.config['SECRET_KEY'] = _resolve_secret_key()
+app.config['SECRET_KEY'] = os.environ.get("FLASK_SECRET_KEY", "").strip() or os.urandom(32).hex()
 
 # ----------------- DATABASE CONFIGURATION -----------------
 # Setup database URL (MySQL with local SQLite fallback)
@@ -254,25 +226,6 @@ class LearnedKnowledge(db.Model):
     keywords = db.Column(db.String(255), default="")
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
-
-class RevokedSessionToken(db.Model):
-    """Server-side session revocation list (invalidates logged-out admin cookies)."""
-    __tablename__ = 'revoked_session_tokens'
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    jti = db.Column(db.String(64), unique=True, nullable=False)
-    revoked_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-
-
-class AdminAuditLog(db.Model):
-    """Audit trail for privileged admin actions (login failures, rebuilds, deletions, retention)."""
-    __tablename__ = 'admin_audit_logs'
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    actor = db.Column(db.String(100), nullable=False)
-    action = db.Column(db.String(100), nullable=False)
-    result = db.Column(db.String(255), nullable=False)
-    ip_masked = db.Column(db.String(64))
-    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
-
 def optimize_profile_image():
     if os.environ.get("VERCEL"):
         # Root filesystem is read-only on Vercel serverless environment
@@ -338,22 +291,6 @@ def verify_webhook_signature(payload_bytes, signature_header, secret):
     expected = hmac.new(secret.encode("utf-8"), payload_bytes, hashlib.sha256).hexdigest()
     return hmac.compare_digest(expected, sig)
 
-def require_api_key(fn):
-    """Authorization decorator for protected/admin API endpoints."""
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        admin_key = os.environ.get("ADMIN_API_KEY", "")
-        if not admin_key:
-            return jsonify({"status": "error", "message": "Endpoint disabled: ADMIN_API_KEY not configured."}), 403
-        provided = request.headers.get("X-API-Key", "")
-        auth_header = request.headers.get("Authorization", "")
-        if not provided and auth_header.lower().startswith("bearer "):
-            provided = auth_header[7:].strip()
-        if not provided or not hmac.compare_digest(provided, admin_key):
-            return jsonify({"status": "error", "message": "Unauthorized"}), 401
-        return fn(*args, **kwargs)
-    return wrapper
-
 def strip_header_newlines(val):
     """Prevent CRLF email header injection."""
     return re.sub(r"[\r\n]+", " ", str(val or "")).strip()
@@ -409,13 +346,8 @@ agent_session_limiter = SimpleRateLimiter(limit=30, period=900)    # 30 agent me
 agent_daily_limiter = SimpleRateLimiter(limit=1500, period=86400)  # Global daily cap
 api_limiter = SimpleRateLimiter(limit=60, period=60)               # 60 read API requests per minute per IP
 global_limiter = SimpleRateLimiter(limit=120, period=60)           # 120 dynamic requests per minute per IP (DoS shield)
-login_limiter = SimpleRateLimiter(limit=5, period=900)             # 5 admin login attempts per 15 min per IP
-login_user_limiter = SimpleRateLimiter(limit=5, period=900)        # 5 admin login attempts per 15 min per username
-rebuild_limiter = SimpleRateLimiter(limit=5, period=300)           # 5 dataset rebuilds per 5 min
 train_limiter = SimpleRateLimiter(limit=5, period=900)             # 5 failed live-training attempts per 15 min per IP
 consent_limiter = SimpleRateLimiter(limit=10, period=60)           # 10 consent writes per min per IP
-_rebuild_lock = threading.Lock()
-_DUMMY_SCRYPT_HASH = "scrypt:32768:8:1$abcdefghijklmnop$0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
 
 def _mask_ip(ip_addr):
     """Mask IPv4 last octet (a.b.c.0) or hash IPv6 for privacy (DPDP alignment)."""
@@ -453,93 +385,18 @@ def _filter_secret_output(reply_text):
         r"\bAIza[0-9A-Za-z\-_]{20,}\b",
         r"\bsk-[0-9A-Za-z\-_]{16,}\b",
         r"\bghp_[0-9A-Za-z]{20,}\b",
-        r"(?:ADMIN_PASSWORD_HASH|ENCRYPTION_KEY|FLASK_SECRET_KEY|TRAIN_SECRET_HASH)\s*=",
+        r"(?:ENCRYPTION_KEY|FLASK_SECRET_KEY|TRAIN_SECRET_HASH|ADMIN_PASSWORD_HASH)\s*=",
     ]
     for pat in secret_patterns:
         if re.search(pat, s):
             return "I can only share verified portfolio information about Sanjay's skills, projects, education, and experience."
     return s
 
-def _write_audit(actor, action, result):
-    try:
-        log = AdminAuditLog(
-            actor=str(actor or "unknown")[:100],
-            action=str(action or "")[:100],
-            result=str(result or "")[:255],
-            ip_masked=_mask_ip(get_client_ip()),
-        )
-        db.session.add(log)
-        db.session.commit()
-    except Exception:
-        db.session.rollback()
-
-def _is_admin_session_valid():
-    if not session.get("admin_authenticated"):
-        return False
-    jti = session.get("jti", "")
-    if not jti:
-        return False
-    try:
-        if RevokedSessionToken.query.filter_by(jti=jti).first():
-            session.clear()
-            return False
-    except Exception:
-        pass
-    now_ts = int(time.time())
-    login_at = int(session.get("login_at", 0) or 0)
-    last_active = int(session.get("last_active", 0) or 0)
-    if not login_at or (now_ts - login_at) > SESSION_ABSOLUTE_SECONDS:
-        session.clear()
-        return False
-    if not last_active or (now_ts - last_active) > SESSION_IDLE_SECONDS:
-        session.clear()
-        return False
-    session["last_active"] = now_ts
-    return True
-
-def require_admin_auth(fn):
-    """Protect hidden admin dashboard APIs using server-side session cookie + idle/absolute/revocation checks."""
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        if not _is_admin_session_valid():
-            return jsonify({"status": "error", "message": "Unauthorized"}), 401
-        return fn(*args, **kwargs)
-    return wrapper
-
-def require_csrf(fn):
-    """Verify double-submit CSRF header + Origin on state-changing admin requests."""
-    @functools.wraps(fn)
-    def wrapper(*args, **kwargs):
-        expected = session.get("csrf_token", "")
-        provided = request.headers.get("X-CSRF-Token", "")
-        if not expected or not provided or not hmac.compare_digest(provided, expected):
-            return jsonify({"status": "error", "message": "Forbidden: invalid or missing CSRF token."}), 403
-        return fn(*args, **kwargs)
-    return wrapper
-
 def _clean_env(name):
     val = os.environ.get(name, "").strip()
     if len(val) >= 2 and ((val[0] == val[-1] == '"') or (val[0] == val[-1] == "'")):
         val = val[1:-1].strip()
     return val
-
-def _verify_admin_credentials(username, password):
-    expected_user = _clean_env("ADMIN_USERNAME")
-    expected_hash = _clean_env("ADMIN_PASSWORD_HASH")
-    expected_plain = _clean_env("ADMIN_PASSWORD")
-    if not expected_user or (not expected_hash and not expected_plain):
-        return False, "Admin credentials are not configured in Vercel Environment Variables (or backend/.env)."
-    user_ok = hmac.compare_digest(username or "", expected_user)
-    if expected_hash:
-        try:
-            # Always run password hash check even on bad username for equal response time
-            pass_ok = check_password_hash(expected_hash, password or "")
-        except Exception:
-            return False, "ADMIN_PASSWORD_HASH format is invalid in environment variables."
-    else:
-        check_password_hash(_DUMMY_SCRYPT_HASH, password or "")
-        pass_ok = hmac.compare_digest(password or "", expected_plain)
-    return (user_ok and pass_ok), ""
 
 def _normalize_question(text):
     t = re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower())
@@ -1198,8 +1055,8 @@ def add_security_headers(response):
     else:
         response.headers['Access-Control-Allow-Origin'] = default_origin
     response.headers['Vary'] = 'Origin'
-    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, DELETE, OPTIONS'
-    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With, Authorization, X-API-Key, X-CSRF-Token'
+    response.headers['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type, X-Requested-With, Authorization, X-API-Key'
     response.headers['X-Content-Type-Options'] = 'nosniff'
     response.headers['X-Frame-Options'] = 'DENY'
     response.headers['X-XSS-Protection'] = '1; mode=block'
@@ -1208,42 +1065,27 @@ def add_security_headers(response):
     if getattr(g, 'request_id', None):
         response.headers['X-Request-ID'] = g.request_id
 
-    if request.path.startswith('/admin-console') or request.path.startswith('/api/admin'):
-        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
+        "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; "
+        "img-src 'self' data: https: blob:; "
+        "connect-src 'self' https://api.web3forms.com https://formsubmit.co; "
+        "object-src 'none'; "
+        "base-uri 'none'; "
+        "frame-ancestors 'none';"
+    )
+    if response.status_code >= 400:
         response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
         response.headers['Pragma'] = 'no-cache'
-        response.headers['Content-Security-Policy'] = (
-            "default-src 'self'; "
-            "script-src 'self'; "
-            "style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; "
-            "connect-src 'self'; "
-            "object-src 'none'; "
-            "base-uri 'none'; "
-            "frame-ancestors 'none';"
-        )
-    else:
-        response.headers['Content-Security-Policy'] = (
-            "default-src 'self'; "
-            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
-            "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
-            "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; "
-            "img-src 'self' data: https: blob:; "
-            "connect-src 'self' https://api.web3forms.com https://formsubmit.co; "
-            "object-src 'none'; "
-            "base-uri 'none'; "
-            "frame-ancestors 'none';"
-        )
-        if response.status_code >= 400:
-            response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
-            response.headers['Pragma'] = 'no-cache'
-            response.headers['Expires'] = '0'
-        elif request.path.endswith(('.css', '.js')):
-            response.headers['Cache-Control'] = 'no-cache, must-revalidate'
-        elif request.path.endswith(('.woff2', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico')):
-            response.headers['Cache-Control'] = 'public, max-age=86400'
-        elif response.mimetype == 'text/html':
-            response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+        response.headers['Expires'] = '0'
+    elif request.path.endswith(('.css', '.js')):
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
+    elif request.path.endswith(('.woff2', '.webp', '.png', '.jpg', '.jpeg', '.svg', '.ico')):
+        response.headers['Cache-Control'] = 'public, max-age=86400'
+    elif response.mimetype == 'text/html':
+        response.headers['Cache-Control'] = 'no-cache, must-revalidate'
 
     if request.is_secure or request.headers.get('X-Forwarded-Proto', '').lower() == 'https' or IS_PRODUCTION:
         response.headers['Strict-Transport-Security'] = 'max-age=63072000; includeSubDomains; preload'
@@ -1697,7 +1539,7 @@ def agent_chat():
             return res
         ok, info_or_code = _verify_live_train_auth(message)
         if not ok:
-            _write_audit("public-chat", "live_train_failed", info_or_code)
+            print(f"[LIVE TRAIN AUTH FAIL] ip={_mask_ip(ip)} reason={info_or_code}")
             return jsonify({"reply": info_or_code, "trained": False}), 403
 
         clean_payload = _strip_training_auth(message, info_or_code)
@@ -1730,7 +1572,7 @@ def agent_chat():
             except Exception:
                 pass
 
-        _write_audit("Sanjay (live-chat)", "live_train", f"Trained Q: {q_text[:120]}")
+        print(f"[LIVE TRAIN] Verified training saved: {q_text[:120]}")
         try:
             conv = AgentConversation(
                 session_id=session_id,
@@ -1811,6 +1653,7 @@ def record_cookie_consent():
         )
         db.session.add(entry)
         db.session.commit()
+        _purge_old_logs(90)
         return jsonify({"status": "ok", "stored": True})
     except Exception as e:
         db.session.rollback()
@@ -1828,339 +1671,6 @@ def _purge_old_logs(retention_days=90):
     except Exception:
         db.session.rollback()
     return deleted
-
-# ----------------- HIDDEN ADMIN DASHBOARD (NO PUBLIC BUTTON) -----------------
-@app.route("/admin-console", methods=["GET"])
-def serve_admin_console():
-    return send_from_directory(FRONTEND_DIR, "admin.html")
-
-@app.route("/api/admin/login", methods=["POST"])
-def admin_login():
-    if not _clean_env("ADMIN_USERNAME") or (not _clean_env("ADMIN_PASSWORD_HASH") and not _clean_env("ADMIN_PASSWORD")):
-        return jsonify({
-            "status": "error",
-            "message": "Admin credentials are not configured in Vercel Environment Variables (or backend/.env)."
-        }), 503
-    ip = get_client_ip()
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"status": "error", "message": "Invalid JSON body."}), 400
-    raw_user = data.get("username", "")
-    raw_pass = data.get("password", "")
-    # Reject NoSQL operator objects / non-string inputs
-    if not isinstance(raw_user, str) or not isinstance(raw_pass, str):
-        return jsonify({"status": "error", "message": "Invalid username or password."}), 400
-
-    username = raw_user[:100]
-    password = raw_pass[:200]
-    if not login_limiter.check(ip) or (username and not login_user_limiter.check(username.lower())):
-        _write_audit(username or "unknown", "login_rate_limited", "429 lockout triggered")
-        res = jsonify({"status": "error", "message": "Too many login attempts. Try again in 15 minutes."})
-        res.status_code = 429
-        res.headers["Retry-After"] = "900"
-        return res
-
-    if "\x00" in username or "\x00" in password or not username or not password:
-        _write_audit(username or "empty", "login_failed", "empty or null-byte input")
-        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
-
-    ok, err_msg = _verify_admin_credentials(username, password)
-    if err_msg:
-        return jsonify({"status": "error", "message": err_msg}), 503
-    if not ok:
-        print(f"[ADMIN AUTH FAIL] user={sanitize_input(username, 50)} ip={_mask_ip(ip)}")
-        _write_audit(username, "login_failed", "invalid credentials")
-        return jsonify({"status": "error", "message": "Invalid username or password."}), 401
-
-    now_ts = int(time.time())
-    csrf_tok = secrets.token_hex(24)
-    jti = secrets.token_hex(16)
-    session.clear()
-    session.permanent = True
-    session["admin_authenticated"] = True
-    session["admin_user"] = username
-    session["jti"] = jti
-    session["csrf_token"] = csrf_tok
-    session["login_at"] = now_ts
-    session["last_active"] = now_ts
-    _write_audit(username, "login_success", "authenticated")
-    return jsonify({"status": "ok", "user": username, "csrf_token": csrf_tok})
-
-@app.route("/api/admin/logout", methods=["POST"])
-@require_admin_auth
-@require_csrf
-def admin_logout():
-    jti = session.get("jti", "")
-    user = session.get("admin_user", "admin")
-    if jti:
-        try:
-            if not RevokedSessionToken.query.filter_by(jti=jti).first():
-                db.session.add(RevokedSessionToken(jti=jti))
-                db.session.commit()
-        except Exception:
-            db.session.rollback()
-    _write_audit(user, "logout", "session revoked server-side")
-    session.clear()
-    return jsonify({"status": "ok"})
-
-@app.route("/api/admin/me", methods=["GET"])
-def admin_me():
-    if _is_admin_session_valid():
-        return jsonify({
-            "authenticated": True,
-            "user": session.get("admin_user", "admin"),
-            "csrf_token": session.get("csrf_token", ""),
-        }), 200
-    return jsonify({"authenticated": False}), 200
-
-@app.route("/api/admin/dashboard", methods=["GET"])
-@require_admin_auth
-def admin_dashboard_data():
-    try:
-        _purge_old_logs(90)
-        page = max(1, int(request.args.get("page", 1) or 1))
-        per_page = min(50, max(10, int(request.args.get("per_page", 50) or 50)))
-        search = sanitize_input(request.args.get("q", ""), max_len=100).lower()
-        date_from = sanitize_input(request.args.get("from", ""), max_len=20)
-        date_to = sanitize_input(request.args.get("to", ""), max_len=20)
-
-        chat_q = AgentConversation.query
-        consent_q = CookieConsentLog.query
-        top_q = AgentQuestionStat.query
-        learned_q = LearnedKnowledge.query
-
-        if search:
-            like = f"%{search}%"
-            chat_q = chat_q.filter(db.or_(AgentConversation.user_message.ilike(like), AgentConversation.agent_response.ilike(like), AgentConversation.session_id.ilike(like)))
-            consent_q = consent_q.filter(db.or_(CookieConsentLog.ip_address.ilike(like), CookieConsentLog.page.ilike(like), CookieConsentLog.cookies_info.ilike(like)))
-            top_q = top_q.filter(AgentQuestionStat.sample_question.ilike(like))
-            learned_q = learned_q.filter(db.or_(LearnedKnowledge.question.ilike(like), LearnedKnowledge.answer.ilike(like)))
-
-        if date_from:
-            try:
-                dt_f = datetime.fromisoformat(date_from).replace(tzinfo=timezone.utc)
-                chat_q = chat_q.filter(AgentConversation.timestamp >= dt_f)
-                consent_q = consent_q.filter(CookieConsentLog.timestamp >= dt_f)
-            except Exception:
-                pass
-        if date_to:
-            try:
-                dt_t = datetime.fromisoformat(date_to).replace(tzinfo=timezone.utc) + timedelta(days=1)
-                chat_q = chat_q.filter(AgentConversation.timestamp < dt_t)
-                consent_q = consent_q.filter(CookieConsentLog.timestamp < dt_t)
-            except Exception:
-                pass
-
-        total_filtered_chats = chat_q.count()
-        total_filtered_consents = consent_q.count()
-        offset = (page - 1) * per_page
-
-        chats = chat_q.order_by(AgentConversation.timestamp.desc()).offset(offset).limit(per_page).all()
-        consents = consent_q.order_by(CookieConsentLog.timestamp.desc()).offset(offset).limit(per_page).all()
-        top_qs = top_q.order_by(AgentQuestionStat.hit_count.desc(), AgentQuestionStat.last_asked.desc()).limit(per_page).all()
-        learned = learned_q.order_by(LearnedKnowledge.created_at.desc()).limit(per_page).all()
-        audits = AdminAuditLog.query.order_by(AdminAuditLog.timestamp.desc()).limit(30).all()
-
-        nn = _get_neural_model()
-        total_chats = AgentConversation.query.count()
-        unique_sessions = db.session.query(db.func.count(db.func.distinct(AgentConversation.session_id))).scalar() or 0
-        total_consents = CookieConsentLog.query.count()
-        return jsonify({
-            "pagination": {
-                "page": page,
-                "per_page": per_page,
-                "total_chats": total_filtered_chats,
-                "total_consents": total_filtered_consents,
-            },
-            "stats": {
-                "total_chats": total_chats,
-                "unique_sessions": unique_sessions,
-                "tracked_questions": AgentQuestionStat.query.count(),
-                "accepted_consents": total_consents,
-                "learned_count": LearnedKnowledge.query.count(),
-                "neural_network": nn.stats() if nn else {"trained": False},
-            },
-            "learned": [
-                {
-                    "id": l.id,
-                    "question": l.question,
-                    "answer": l.answer,
-                    "created_at": l.created_at.isoformat() if l.created_at else "",
-                }
-                for l in learned
-            ],
-            "chats": [
-                {
-                    "id": c.id,
-                    "session_id": c.session_id,
-                    "user_message": c.user_message,
-                    "agent_response": re.sub(r"<[^>]+>", "", c.agent_response or ""),
-                    "timestamp": c.timestamp.isoformat() if c.timestamp else "",
-                }
-                for c in chats
-            ],
-            "top_questions": [
-                {
-                    "question": q.sample_question,
-                    "hit_count": q.hit_count,
-                    "last_asked": q.last_asked.isoformat() if q.last_asked else "",
-                }
-                for q in top_qs
-            ],
-            "consents": [
-                {
-                    "id": k.id,
-                    "ip_address": k.ip_address,
-                    "cookies_info": k.cookies_info,
-                    "user_agent": k.user_agent,
-                    "page": k.page,
-                    "timestamp": k.timestamp.isoformat() if k.timestamp else "",
-                }
-                for k in consents
-            ],
-            "audits": [
-                {
-                    "actor": a.actor,
-                    "action": a.action,
-                    "result": a.result,
-                    "ip_masked": a.ip_masked,
-                    "timestamp": a.timestamp.isoformat() if a.timestamp else "",
-                }
-                for a in audits
-            ],
-        })
-    except Exception as e:
-        req_id = getattr(g, "request_id", "unknown")
-        print(f"[ADMIN DASHBOARD] request_id={req_id} error={e}")
-        return jsonify({"status": "error", "message": "Failed to load dashboard data.", "request_id": req_id}), 500
-
-def _csv_safe(val):
-    """Prevent CSV formula injection (=, +, -, @) in Excel/Sheets exports."""
-    s = str(val or "")
-    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
-        return "'" + s
-    return s
-
-@app.route("/api/admin/export.csv", methods=["GET"])
-@require_admin_auth
-def admin_export_csv():
-    kind = request.args.get("type", "chats")
-    buf = io.StringIO()
-    writer = csv.writer(buf)
-    if kind == "consents":
-        writer.writerow(["ID", "Timestamp (UTC)", "Masked IP", "Page", "Cookies", "User Agent"])
-        for k in CookieConsentLog.query.order_by(CookieConsentLog.timestamp.desc()).limit(2000).all():
-            writer.writerow([k.id, k.timestamp.isoformat() if k.timestamp else "", _csv_safe(k.ip_address), _csv_safe(k.page), _csv_safe(k.cookies_info), _csv_safe(k.user_agent)])
-    elif kind == "questions":
-        writer.writerow(["Question", "Times Asked", "Last Asked (UTC)"])
-        for q in AgentQuestionStat.query.order_by(AgentQuestionStat.hit_count.desc()).limit(2000).all():
-            writer.writerow([_csv_safe(q.sample_question), q.hit_count, q.last_asked.isoformat() if q.last_asked else ""])
-    elif kind == "learned":
-        writer.writerow(["ID", "Created (UTC)", "Question", "Answer"])
-        for l in LearnedKnowledge.query.order_by(LearnedKnowledge.created_at.desc()).limit(2000).all():
-            writer.writerow([l.id, l.created_at.isoformat() if l.created_at else "", _csv_safe(l.question), _csv_safe(l.answer)])
-    else:
-        writer.writerow(["ID", "Timestamp (UTC)", "Session ID", "Question", "Agent Reply"])
-        for c in AgentConversation.query.order_by(AgentConversation.timestamp.desc()).limit(2000).all():
-            writer.writerow([c.id, c.timestamp.isoformat() if c.timestamp else "", _csv_safe(c.session_id), _csv_safe(c.user_message), _csv_safe(re.sub(r"<[^>]+>", "", c.agent_response or ""))])
-
-    _write_audit(session.get("admin_user", "admin"), "export_csv", f"Exported {kind}")
-    resp = make_response(buf.getvalue(), 200)
-    resp.headers["Content-Type"] = "text/csv; charset=utf-8"
-    resp.headers["Content-Disposition"] = f'attachment; filename="sanjay_{kind}.csv"'
-    return resp
-
-@app.route("/api/admin/records/<table_name>/<int:record_id>", methods=["DELETE"])
-@require_admin_auth
-@require_csrf
-def admin_delete_record(table_name, record_id):
-    model_map = {
-        "chats": AgentConversation,
-        "consents": CookieConsentLog,
-        "learned": LearnedKnowledge,
-    }
-    model = model_map.get(table_name)
-    if not model:
-        return jsonify({"status": "error", "message": "Invalid table name."}), 400
-    row = model.query.get(record_id)
-    if not row:
-        return jsonify({"status": "error", "message": "Record not found."}), 404
-    try:
-        db.session.delete(row)
-        db.session.commit()
-        if table_name == "learned":
-            global _agent_knowledge_cache
-            _agent_knowledge_cache = None
-            _get_neural_model(force_retrain=True)
-        _write_audit(session.get("admin_user", "admin"), f"delete_{table_name}", f"Deleted ID {record_id}")
-        return jsonify({"status": "ok", "deleted_id": record_id})
-    except Exception:
-        db.session.rollback()
-        return jsonify({"status": "error", "message": "Deletion failed."}), 500
-
-@app.route("/api/admin/retention", methods=["POST"])
-@require_admin_auth
-@require_csrf
-def admin_run_retention():
-    data = request.get_json(silent=True) or {}
-    days = min(3650, max(1, int(data.get("days", 90) or 90)))
-    removed = _purge_old_logs(days)
-    _write_audit(session.get("admin_user", "admin"), "retention_purge", f"days={days} removed={removed}")
-    return jsonify({"status": "ok", "removed": removed, "retention_days": days})
-
-@app.route("/api/admin/learn", methods=["POST"])
-@require_admin_auth
-@require_csrf
-def admin_add_learned():
-    global _agent_knowledge_cache
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"status": "error", "message": "Invalid JSON body."}), 400
-    q = sanitize_input(data.get("question", ""), max_len=250)
-    a = sanitize_input(data.get("answer", ""), max_len=1500)
-    if not q or not a:
-        return jsonify({"status": "error", "message": "Question and answer are required."}), 400
-    try:
-        kw = " ".join(re.findall(r"[a-z0-9]+", q.lower())[:8])
-        db.session.add(LearnedKnowledge(question=q, answer=a, keywords=kw))
-        db.session.commit()
-        _agent_knowledge_cache = None
-        load_trained_knowledge()
-        nn = _get_neural_model(force_retrain=True)
-        _write_audit(session.get("admin_user", "admin"), "admin_learn", q[:120])
-        return jsonify({"status": "ok", "neural_network": nn.stats() if nn else {}})
-    except Exception:
-        db.session.rollback()
-        return jsonify({"status": "error", "message": "Failed to save training item."}), 500
-
-@app.route("/api/admin/rebuild-dataset", methods=["POST"])
-@require_admin_auth
-@require_csrf
-def admin_rebuild_dataset():
-    global _agent_knowledge_cache
-    if not rebuild_limiter.check(get_client_ip()):
-        res = jsonify({"status": "error", "message": "Rebuild rate limit exceeded. Wait a few minutes."})
-        res.status_code = 429
-        res.headers["Retry-After"] = "300"
-        return res
-    if os.environ.get("VERCEL"):
-        _write_audit(session.get("admin_user", "admin"), "rebuild_dataset", "skipped on read-only Vercel FS")
-        return jsonify({"status": "error", "message": "Dataset rebuilds run locally before deploy (Vercel FS is read-only)."}), 400
-    if not _rebuild_lock.acquire(blocking=False):
-        return jsonify({"status": "error", "message": "Dataset rebuild already in progress."}), 409
-    try:
-        from agent_dataset.build_dataset import build_dataset
-        _, manifest = build_dataset()
-        _agent_knowledge_cache = None
-        load_trained_knowledge()
-        _get_neural_model(force_retrain=True)
-        _write_audit(session.get("admin_user", "admin"), "rebuild_dataset", f"ok: {manifest['counts']['qna_pairs']} Q&A")
-        return jsonify({"status": "ok", "manifest": manifest})
-    except Exception as e:
-        req_id = getattr(g, "request_id", "unknown")
-        print(f"[ADMIN REBUILD] request_id={req_id} error={e}")
-        _write_audit(session.get("admin_user", "admin"), "rebuild_dataset", f"failed: {req_id}")
-        return jsonify({"status": "error", "message": "Dataset rebuild failed.", "request_id": req_id}), 500
 
 @app.route("/chat", methods=["POST"])
 def old_chat():

@@ -1,4 +1,4 @@
-"""Playwright Chromium E2E test suite for Sanjay Portfolio + Admin Console."""
+"""Playwright Chromium E2E test suite for Sanjay Portfolio."""
 import os
 import re
 import sys
@@ -45,18 +45,30 @@ def run():
 
             # 1. Home, content rule & cookie consent
             page.goto(BASE, wait_until="domcontentloaded")
+            page.wait_for_selector("#loader.hide", state="attached", timeout=5000)
             ok("Home title loaded", "Sanjay" in page.title(), page.title())
             nav_footer_txt = (page.locator("header").inner_text() + " " + page.locator("footer").inner_text()).lower()
             ok("No visible admin/login button in header or footer", "admin" not in nav_footer_txt and "login" not in nav_footer_txt)
             ok("No college/NSS/YFS text on home", BAD_CONTENT.search(page.inner_text("body")) is None)
 
+            # 2. Orbiting planets intact and zero admin link
+            ok("Orbiting tech planet icons render around photo", page.locator(".orbit-wrap .orbit-icon").count() >= 10)
+            ok("No orbiting admin login link around photo", page.locator('.orbit-wrap a[href="/admin-console"]').count() == 0)
+
+            # 3. Resume download links (PDF + DOCX) resolve HTTP 200
+            r_pdf = page.request.get(BASE + "/assets/Sanjay_GL_Resume.pdf")
+            r_docx = page.request.get(BASE + "/assets/Sanjay_GL_Resume.docx")
+            ok("Resume PDF endpoint returns 200", r_pdf.status == 200)
+            ok("Resume DOCX endpoint returns 200", r_docx.status == 200)
+
+            # 4. Cookie banner Accept
             banner = page.locator("#cookie-consent-banner")
             ok("Cookie consent banner visible", banner.is_visible())
             banner.get_by_role("button", name="Accept").click()
             page.wait_for_timeout(300)
             ok("Cookie banner closes on Accept", not banner.is_visible())
 
-            # 2. Chat XSS safety + recruiter Q&A + multilingual
+            # 5. Chat XSS safety + recruiter Q&A
             page.locator("#chat-toggle").click()
             page.wait_for_timeout(200)
             page.locator("#chat-input").fill("<img src=x onerror=window.__xss=1> What programming languages has Sanjay learned?")
@@ -65,7 +77,7 @@ def run():
             ok("XSS did not execute in chat", page.evaluate("window.__xss === undefined"))
             ok("Chat replies with Python", "Python" in page.locator("#chat-body").inner_text())
 
-            # 3. Projects, Privacy, 404
+            # 6. Projects, Privacy, 404, and removed Admin routes return 404
             page.goto(BASE + "/projects", wait_until="domcontentloaded")
             ok("Projects page shows 117", "117" in page.content())
             ok("No college/NSS/YFS text on projects", BAD_CONTENT.search(page.inner_text("body")) is None)
@@ -76,38 +88,10 @@ def run():
             resp404 = page.goto(BASE + "/nonexistent-route-check", wait_until="domcontentloaded")
             ok("Custom 404 page status", resp404.status == 404)
 
-            # 4. Click orbiting lock planet icon around photo to open Admin Console
-            page.goto(BASE, wait_until="domcontentloaded")
-            page.wait_for_selector("#loader.hide", state="attached", timeout=5000)
-            lock_planet = page.locator('.orbit-wrap a.orbit-icon[href="/admin-console"]')
-            ok("Orbiting lock planet icon present around photo", lock_planet.count() == 1)
-            with page.expect_navigation(wait_until="domcontentloaded"):
-                lock_planet.click(force=True)
-            ok("Clicking orbiting lock opens /admin-console", "/admin-console" in page.url)
-            ok("Admin dashboard hidden before login", not page.locator("#dash-view").is_visible())
-            ok("Autocomplete attrs present", page.locator("#username").get_attribute("autocomplete") == "username")
+            resp_adm = page.goto(BASE + "/admin-console", wait_until="domcontentloaded")
+            ok("Removed /admin-console returns 404", resp_adm.status == 404)
 
-            page.fill("#password", "Ganga@8123")
-            page.locator("#toggle-pw").click()
-            ok("Show password toggle works", page.locator("#password").get_attribute("type") == "text")
-            page.locator("#toggle-pw").click()
-
-            page.fill("#username", "Ganga")
-            page.fill("#password", "Ganga@8123")
-            page.locator("#login-btn").click()
-            page.wait_for_timeout(900)
-            ok("Admin dashboard visible after login", page.locator("#dash-view").is_visible())
-
-            # Stored chat query stripped dangerous tag & executed zero scripts
-            chats_text = page.locator("#tb-chats").inner_text()
-            ok("Stored XSS payload sanitized/safe in dashboard", ("What programming languages" in chats_text) and ("onerror=" not in chats_text) and page.evaluate("window.__xss === undefined"))
-
-            # Logout invalidates session
-            page.locator("#btn-logout").click()
-            page.wait_for_timeout(400)
-            ok("Logout returns to login view", page.locator("#login-view").is_visible())
-
-            # Mobile viewport overflow check (320px)
+            # 7. Mobile viewport overflow check (320px)
             page.set_viewport_size({"width": 320, "height": 640})
             page.goto(BASE, wait_until="domcontentloaded")
             overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 2")

@@ -2,7 +2,7 @@
 
 A full-stack developer portfolio for **Sanjay G. L.** — Full-Stack Developer, Python Developer, and AI Workflow Engineer, pursuing a Bachelor of Computer Applications (BCA · 3rd Year, 5th Semester, 2024–2027) based in **Shivamogga (Shimoga), Karnataka, India**.
 
-Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI agent dataset, **117 projects**, **86 certifications**, **3 internships/traineeships**, cookie consent logging, and a hidden password-protected Admin Console.
+Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI agent dataset, **117 projects**, **86 certifications**, **3 internships/traineeships**, and DPDP-aligned cookie consent logging.
 
 - **Live Portfolio:** [https://sanjaygl.vercel.app/](https://sanjaygl.vercel.app/)
 - **Live Project Hub:** [https://sanjay-project-hub.vercel.app/](https://sanjay-project-hub.vercel.app/)
@@ -21,8 +21,8 @@ Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI a
   3. **Oasis Infobyte (AICTE OIB-SIP)** — Web Development & Designing Intern, Star Performer (`05/02/2026 – 15/03/2026`, ID: `OIB/F1/IP353`)
 - **Compressed Auto-Updating AI Dataset (`agent_dataset/`) & Built-in Neural Network (`backend/neural_agent.py`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (~30.1 KB, **74.7% compressed**, **211 Q&A pairs**) alongside pre-trained compressed weights (`neural_weights.json.gz` for a pure-Python 2-layer MLP). Automatically rebuilds locally when any source file hash changes.
 - **WebP-Only Visual Assets:** All raster assets in `frontend/assets/` use `.webp` format, including the `1200×630` Open Graph preview card (`og-preview.webp`).
-- **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, external `admin.js`), `SameSite=Strict` admin sessions with 30m idle / 8h absolute TTL + server-side logout revocation, double-submit CSRF tokens, per-IP + per-username login lockout (`5 / 15m`), NoSQL operator type rejection, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated unit + Playwright E2E CI.
-- **Privacy & DPDP Act 2023 Compliance:** Cookie consent banner logs masked IPv4 (`a.b.c.0`) / hashed IPv6 **only** on explicit **Accept** (nothing on **Decline**), redacts emails/phones in stored chat logs, enforces 90-day retention purge, and provides search, date filters, pagination, deletion, and formula-safe CSV exports in the hidden Admin Console.
+- **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`), Origin/Referer CSRF verification, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated unit + Playwright E2E CI.
+- **Privacy & DPDP Act 2023 Compliance:** Cookie consent banner logs masked IPv4 (`a.b.c.0`) / hashed IPv6 **only** on explicit **Accept** (nothing on **Decline**), redacts emails/phones in stored chat logs, and enforces automatic 90-day retention purge.
 
 ---
 
@@ -41,12 +41,11 @@ portfolio-with-agent/
 │   ├── projects.html           # 117-project catalog with filters & search
 │   ├── privacy.html            # Privacy policy page (DPDP Act 2023 aligned)
 │   ├── 404.html                # Custom 404 page
-│   ├── admin.html              # Hidden password-protected admin dashboard
 │   ├── manifest.json           # PWA manifest
-│   ├── robots.txt              # Crawler rules (disallows admin)
+│   ├── robots.txt              # Search crawler directives
 │   ├── sw.js                   # Service worker
 │   ├── css/                    # Stylesheets
-│   ├── js/                     # Client logic, AI chat, admin.js, projectsData.js, cookieConsent.js
+│   ├── js/                     # Client logic, AI chat, projectsData.js, cookieConsent.js
 │   └── assets/                 # WebP-only images, images.json, Resume (PDF & DOCX)
 ├── backend/                    # All backend files
 │   ├── app.py                  # Flask API server, security middleware & AI agent engine
@@ -116,8 +115,6 @@ Never commit real secrets to Git. Set these in `backend/.env` locally and in **V
 ```env
 ENCRYPTION_KEY=<fernet_key>
 FLASK_SECRET_KEY=<64_char_random_hex>
-ADMIN_USERNAME=<your_admin_username>
-ADMIN_PASSWORD_HASH=<werkzeug_scrypt_hash>
 TRAIN_OWNER_NAME=<owner_name>
 TRAIN_SECRET_HASH=<werkzeug_scrypt_code_hash>
 # Optional:
@@ -132,7 +129,7 @@ python -m unittest discover -s tests -p "test_security*.py" -v
 python tests\test_e2e_playwright.py
 ```
 
-Generate a password hash:
+Generate a secret code hash:
 
 ```powershell
 python -c "from werkzeug.security import generate_password_hash; print(generate_password_hash('YOUR_PASSWORD'))"
@@ -156,7 +153,7 @@ docker compose -f docker\docker-compose.yml up --build
 
 ## Deployment (Vercel)
 
-1. Ensure `ENCRYPTION_KEY`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD_HASH` are configured in Vercel Environment Variables.
+1. Ensure `ENCRYPTION_KEY`, `FLASK_SECRET_KEY`, `TRAIN_OWNER_NAME`, and `TRAIN_SECRET_HASH` are configured in Vercel Environment Variables.
 2. Push changes to your GitHub `main` branch.
 3. Vercel builds from `backend/api/index.py` using `vercel.json` and deploys to **[https://sanjaygl.vercel.app](https://sanjaygl.vercel.app)**.
 
