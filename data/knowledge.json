@@ -6,9 +6,9 @@
     "location": "Shivamogga, Karnataka, India (Kanaka Nagara, Devaraj Urs Layout, Vinoba Nagara)",
     "email": "sanjaygl2006@gmail.com",
     "phone": "+91 8123981877",
-    "status": "BCA 3rd Year (5th Semester) \u00b7 Shivamogga, Karnataka",
-    "bio": "Passionate BCA student & developer from Shivamogga, Karnataka. A hands-on builder who lives by 'Learn \u2192 Build \u2192 Test \u2192 Improve \u2192 Build something bigger'. Passionate about Modern Web Development, React, Cybersecurity, AI tools, and practical mini-projects.",
-    "core_philosophy": "Builder mindset: going from 'I have an idea' \u2192 'I built it'. Learning by doing rather than watching passive tutorials.",
+    "status": "BCA 3rd Year (5th Semester) · Shivamogga, Karnataka",
+    "bio": "Passionate BCA student & developer from Shivamogga, Karnataka. A hands-on builder who lives by 'Learn → Build → Test → Improve → Build something bigger'. Passionate about Modern Web Development, React, Cybersecurity, AI tools, and practical mini-projects.",
+    "core_philosophy": "Builder mindset: going from 'I have an idea' → 'I built it'. Learning by doing rather than watching passive tutorials.",
     "future_goal": "Full-stack engineer & Security Developer building scalable web applications, ethical cybersecurity labs, and AI systems.",
     "personal_life": {
       "relationship": "single and i am bca student",
@@ -39,8 +39,8 @@
       "degree": "Bachelor of Computer Applications (BCA)",
       "institution": "BCA Institution in Shivamogga, Karnataka",
       "location": "Shivamogga, Karnataka",
-      "period": "2024 \u2013 2027",
-      "status": "Current \u00b7 3rd Year \u00b7 5th Semester \u00b7 Advanced studies in Software Engineering, RDBMS, Data Structures, and Python"
+      "period": "2024 – 2027",
+      "status": "Current · 3rd Year · 5th Semester · Advanced studies in Software Engineering, RDBMS, Data Structures, and Python"
     },
     {
       "degree": "30-Hour Blockchain Technology Certification Course",
@@ -53,20 +53,20 @@
       "degree": "Pre-University Course (PUC)",
       "institution": "PUC Institution in Shivamogga, Karnataka",
       "location": "Shivamogga, Karnataka",
-      "period": "Completed \u00b7 2022-2024",
-      "status": "Completed \u00b7 2022-2024"
+      "period": "Completed · 2022-2024",
+      "status": "Completed · 2022-2024"
     },
     {
       "degree": "SSLC",
       "institution": "School in Shivamogga, Karnataka",
       "location": "Shivamogga, Karnataka",
-      "period": "Completed \u00b7 April 2022",
-      "status": "Completed \u00b7 April 2022"
+      "period": "Completed · April 2022",
+      "status": "Completed · April 2022"
     }
   ],
   "currently_learning": {
     "topic": "Modern Web Development, React & AI Agent Systems",
-    "badge": "SANJAY AI OS v2.5 \u00b7 Active React & Full-Stack AI Stack",
+    "badge": "SANJAY AI OS v2.5 · Active React & Full-Stack AI Stack",
     "subtopics": [
       "React 18 & TypeScript (90%)",
       "SQL & MySQL (90%)",
@@ -211,7 +211,7 @@
     "live_deployments_count": "8+",
     "list": [
       {
-        "title": "DermAI \u2014 AI-Powered Skincare Diagnosis App",
+        "title": "DermAI — AI-Powered Skincare Diagnosis App",
         "category": "AI & Machine Learning",
         "github": "https://github.com/SanjayGL-8123/DermAI-AI-Powered-Skincare-Diagnosis-App"
       },
@@ -236,7 +236,7 @@
         "github": "https://github.com/SanjayGL-8123/Traffic-Vehicle-Object-Detection-with-YOLOv8"
       },
       {
-        "title": "DataGauge \u2014 Dataset Quality Monitoring System",
+        "title": "DataGauge — Dataset Quality Monitoring System",
         "category": "AI & Machine Learning",
         "github": "https://github.com/SanjayGL-8123/DataGauge-Dataset-Quality-Monitoring-System",
         "description": "Full-stack dataset quality monitoring system built with FastAPI, React, and Pandas. Automatically computes 0-100 quality scores, flags data issues, provides guided cleaning, interactive dashboards, and PDF exports."
@@ -359,10 +359,10 @@
       },
       {
         "id": 101,
-        "title": "SPVM\u00b3 Spend Tracker",
+        "title": "SPVM³ Spend Tracker",
         "category": "Management & Enterprise Systems",
         "tagline": "Fast, responsive finance and expense management dashboard.",
-        "description": "Fast, responsive finance and expense management dashboard built with React, Recharts, and FastAPI for SPVM\u00b3 Tech Solution.",
+        "description": "Fast, responsive finance and expense management dashboard built with React, Recharts, and FastAPI for SPVM³ Tech Solution.",
         "tech": [
           "React",
           "FastAPI",
@@ -377,7 +377,7 @@
       },
       {
         "id": 102,
-        "title": "SPVM\u00b3 Engineering Blog",
+        "title": "SPVM³ Engineering Blog",
         "category": "Web Applications & Portals",
         "tagline": "Full-stack React & FastAPI technical blog engine.",
         "description": "Full-stack React & FastAPI engine showcasing real-world engineering logs on real-time chat, anti-cheat mechanisms, and AI prompt engineering with load-more pagination.",
@@ -394,7 +394,7 @@
       },
       {
         "id": 103,
-        "title": "SPVM\u00b3 Music Player",
+        "title": "SPVM³ Music Player",
         "category": "Tools, Systems & Utilities",
         "tagline": "Full-stack glassmorphic music player with local library sync.",
         "description": "Full-stack modern music player built with React 18, Vite, and FastAPI featuring automatic local library sync, ID3 metadata & album art extraction, sleek glassmorphic UI, and audio visualizer.",
@@ -412,7 +412,7 @@
       },
       {
         "id": 104,
-        "title": "SPVM\u00b3 API Platform",
+        "title": "SPVM³ API Platform",
         "category": "Tools, Systems & Utilities",
         "tagline": "Multi-user Flask & MySQL backend for API keys and developer knowledge.",
         "description": "Multi-user Flask & MySQL backend for managing API keys and serving programming knowledge via REST APIs. Includes built-in user dashboard and admin panel.",
@@ -556,7 +556,7 @@
       },
       {
         "id": 112,
-        "title": "SPVM\u00b3 Secure Anti-Cheat Quiz App",
+        "title": "SPVM³ Secure Anti-Cheat Quiz App",
         "category": "Web Applications & Portals",
         "tagline": "Anti-cheat window focus monitoring quiz platform.",
         "description": "Secure, timed quiz application that monitors window focus and tab switching to prevent cheating. Built with React, Flask, and SQLite.",
@@ -574,7 +574,7 @@
       },
       {
         "id": 113,
-        "title": "SPVM\u00b3 Placement Hub v2",
+        "title": "SPVM³ Placement Hub v2",
         "category": "Management & Enterprise Systems",
         "tagline": "Full-stack campus placement & recruitment management suite.",
         "description": "Full-stack placement management system streamlining student registrations, company drives, ATS scoring, and interview scheduling.",
@@ -592,7 +592,7 @@
       },
       {
         "id": 114,
-        "title": "Placement Pro SPVM\u00b3",
+        "title": "Placement Pro SPVM³",
         "category": "Management & Enterprise Systems",
         "tagline": "Campus Recruitment & Placement System with Docker & Kubernetes.",
         "description": "Smart College Placement & Campus Recruitment Management System built with Python Flask, PHP, Docker, Kubernetes & Vercel.",
@@ -613,7 +613,7 @@
         "title": "OTP Email Authentication Module",
         "category": "Tools, Systems & Utilities",
         "tagline": "Flask signup with email OTP verification & secure auth.",
-        "description": "Flask app with user signup, email OTP verification, and login \u2014 built with SQLite, Jinja2, and secure credential hashing.",
+        "description": "Flask app with user signup, email OTP verification, and login — built with SQLite, Jinja2, and secure credential hashing.",
         "tech": [
           "Python",
           "Flask",
@@ -628,7 +628,7 @@
       },
       {
         "id": 116,
-        "title": "SPVM\u00b3 Code & Tech Notes Hub",
+        "title": "SPVM³ Code & Tech Notes Hub",
         "category": "Web Applications & Portals",
         "tagline": "Interactive computer science guides for 20+ technologies.",
         "description": "Comprehensive Computer Science & Programming Notes Hub featuring interactive guides for 20+ technologies, code references, and an integrated certificate verification system.",
@@ -662,7 +662,7 @@
       },
       {
         "id": 118,
-        "title": "SPVM\u00b3 Real-Time WebSocket Chat",
+        "title": "SPVM³ Real-Time WebSocket Chat",
         "category": "Web Applications & Portals",
         "tagline": "High-performance real-time messaging with WebSockets & FastAPI.",
         "description": "Real-Time Web Chat: A high-performance real-time chat app featuring instant messaging, multiple chat rooms, typing indicators, and live user presence powered by WebSockets and FastAPI.",
@@ -680,7 +680,7 @@
       },
       {
         "id": 119,
-        "title": "PulseBoard \u2014 Social Analytics Dashboard",
+        "title": "PulseBoard — Social Analytics Dashboard",
         "category": "Management & Enterprise Systems",
         "tagline": "Modern social media analytics dashboard built with React & Recharts.",
         "description": "PulseBoard: A modern social media analytics dashboard built with React, FastAPI, and Recharts. Features follower growth tracking, engagement metrics, and recent post feeds.",
@@ -697,7 +697,7 @@
       },
       {
         "id": 120,
-        "title": "ReelFind \u2014 Movie & TV Discovery App",
+        "title": "ReelFind — Movie & TV Discovery App",
         "category": "Web Applications & Portals",
         "tagline": "Full-stack movie discovery platform with React & FastAPI.",
         "description": "A full-stack movie and TV show discovery app built with React and FastAPI, integrating TMDB APIs, rating filters, and trailer modal previews.",
@@ -714,10 +714,10 @@
       },
       {
         "id": 121,
-        "title": "SPVM\u00b3 Kanban Task Manager",
+        "title": "SPVM³ Kanban Task Manager",
         "category": "Tools, Systems & Utilities",
         "tagline": "Interactive drag-and-drop Kanban task app with FastAPI backend.",
-        "description": "SPVM\u00b3 Task App \u2014 A sleek, intuitive Kanban task manager featuring interactive drag-and-drop columns, priority indicators, and REST API integration with FastAPI & React.",
+        "description": "SPVM³ Task App — A sleek, intuitive Kanban task manager featuring interactive drag-and-drop columns, priority indicators, and REST API integration with FastAPI & React.",
         "tech": [
           "React",
           "FastAPI",
@@ -749,7 +749,7 @@
       },
       {
         "id": 123,
-        "title": "SPVM\u00b3 Desktop IDE Engine",
+        "title": "SPVM³ Desktop IDE Engine",
         "category": "Tools, Systems & Utilities",
         "tagline": "Local-first desktop IDE built on Electron, React & Monaco Editor.",
         "description": "Modular, local-first desktop IDE built on Electron, React & Monaco. Features multi-language runners (Python, Java, C/C++), A-Z file support, and Extensions Marketplace.",
@@ -784,7 +784,7 @@
       },
       {
         "id": 125,
-        "title": "SPVM\u00b3 Campus Placement AI Suite",
+        "title": "SPVM³ Campus Placement AI Suite",
         "category": "Management & Enterprise Systems",
         "tagline": "AI placement suite with ATS resume scoring & career intelligence.",
         "description": "AI-powered campus placement & career intelligence suite: automated ATS resume analysis, skills gap roadmaps, safe AI natural language queries, and department analytics.",
@@ -802,7 +802,7 @@
       },
       {
         "id": 126,
-        "title": "SPVM\u00b3 2D Physics Racing Game",
+        "title": "SPVM³ 2D Physics Racing Game",
         "category": "Games",
         "tagline": "200-level physics racing game with Web Audio & Python telemetry.",
         "description": "Action-packed 2D physics racing game featuring 200-level stage progression, 60+ customizable vehicles, multi-layer parallax scenery, real-time audio synthesis, and companion Python server.",
@@ -840,7 +840,7 @@
         "title": "Website Carbon Intelligence Auditor",
         "category": "Tools, Systems & Utilities",
         "tagline": "Web app & API for auditing website carbon footprint & energy telemetry.",
-        "description": "SANJAY GL Website Carbon Intelligence \u2014 A real-time web application and developer API to audit website carbon footprints, HTTP page payload telemetry, energy consumption (SWD v4), and green hosting checks.",
+        "description": "SANJAY GL Website Carbon Intelligence — A real-time web application and developer API to audit website carbon footprints, HTTP page payload telemetry, energy consumption (SWD v4), and green hosting checks.",
         "tech": [
           "HTML5",
           "CSS3",
@@ -945,13 +945,13 @@
     "named_count": 8,
     "drive_count": 96,
     "highlights": [
-      "OpenAI Academy \u2014 Pathway Completion Certificate: Apply AI at Work (Credential ID: 198187379 \u00b7 Oct 24, 2026)",
-      "AI-Powered Shopping ads Certification \u2014 Google Skillshop (Credential ID: 0c84bba4-926a-45d0-9507-e6e85fd1339e)",
-      "PRAVIDHI \u2014 State Level BCA Tech Fest Coding Contest (JSS College Mysore)",
+      "OpenAI Academy — Pathway Completion Certificate: Apply AI at Work (Credential ID: 198187379 · Oct 24, 2026)",
+      "AI-Powered Shopping ads Certification — Google Skillshop (Credential ID: 0c84bba4-926a-45d0-9507-e6e85fd1339e)",
+      "PRAVIDHI — State Level BCA Tech Fest Coding Contest (4–5 Mar 2026)",
       "National Road Safety Quiz (Ministry of Road Transport & Highways)",
       "Online Quiz on Safe & Responsible Use of AI (MeitY / Digital India)",
-      "Certificate of Completion \u2014 Web Dev Internship (Oasis Infobyte / AICTE)",
-      "Certificate of Appreciation \u2014 Star Performer (Oasis Infobyte / AICTE)",
+      "Certificate of Completion — Web Dev Internship (Oasis Infobyte / AICTE)",
+      "Certificate of Appreciation — Star Performer (Oasis Infobyte / AICTE)",
       "Python for Beginners (Verified Certification)",
       "HackerRank Frontend Developer (React), JavaScript, SQL, Python, Problem Solving",
       "Microsoft Copilot Certification",
@@ -959,7 +959,7 @@
     ],
     "list": [
       {
-        "title": "Pathway Completion Certificate \u2014 Apply AI at Work",
+        "title": "Pathway Completion Certificate — Apply AI at Work",
         "org": "OpenAI Academy",
         "issuer": "OpenAI Academy",
         "year": 2026,
@@ -2221,13 +2221,13 @@
     {
       "category": "identity",
       "question": "Who are you?",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications \u2014 including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL \u2014 I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e\u2011commerce technology.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
       "keywords": "identity,about,sanjay,bio,specialization"
     },
     {
       "category": "identity",
       "question": "Tell me about Sanjay G. L.",
-      "answer": "Sanjay G. L. specializes in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. He actively uses AI workflows in his daily development process, has hands-on experience in database design, holds 86 certifications, completed internships at Milano Infotech and Oasis Infobyte, and runs PureWeaves.",
+      "answer": "Sanjay G. L. specializes in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. He actively uses AI workflows in his daily development process, has hands-on experience in database design, holds 86 certifications, completed internships at Milano Infotech and Oasis Infobyte, and runs PureWeaves.",
       "keywords": "about,profile,bio"
     },
     {
@@ -2269,7 +2269,7 @@
     {
       "category": "education",
       "question": "When did you start your BCA?",
-      "answer": "I started my BCA in 2024 and it is currently ongoing (2024 \u2013 2026).",
+      "answer": "I started my BCA in 2024 and it is currently ongoing (2024 – 2026).",
       "keywords": "bca,2024"
     },
     {
@@ -2281,7 +2281,7 @@
     {
       "category": "education",
       "question": "Where did you complete PUC?",
-      "answer": "I completed my Pre-University Course (PUC) at PUC Institution in Shivamogga, Karnataka (Completed \u00b7 2022-2024).",
+      "answer": "I completed my Pre-University Course (PUC) at PUC Institution in Shivamogga, Karnataka (Completed · 2022-2024).",
       "keywords": "puc,education"
     },
     {
@@ -2551,7 +2551,7 @@
     {
       "category": "projects",
       "question": "What is DataGauge?",
-      "answer": "DataGauge is a FastAPI and React platform that scores uploaded CSV/Excel datasets from 0\u2013100, flags completeness, validity, and outlier issues, provides guided cleaning, and exports PDF/Excel reports.",
+      "answer": "DataGauge is a FastAPI and React platform that scores uploaded CSV/Excel datasets from 0–100, flags completeness, validity, and outlier issues, provides guided cleaning, and exports PDF/Excel reports.",
       "keywords": "datagauge,project,data-engineering"
     },
     {
@@ -2639,40 +2639,10 @@
       "keywords": "internship,offline"
     },
     {
-      "category": "volunteering",
-      "question": "Are you an community volunteer?",
-      "answer": "Yes. I am an community volunteer at Shivamogga, Karnataka and have participated in community service and awareness activities.",
-      "keywords": "nss,volunteer"
-    },
-    {
-      "category": "volunteering",
-      "question": "What did you do as an community volunteer?",
-      "answer": "I participated in community service, literacy, hygiene awareness, environmental sustainability, and social awareness programs, developing teamwork, discipline, and leadership skills.",
-      "keywords": "nss,experience"
-    },
-    {
-      "category": "volunteering",
-      "question": "Are you a community volunteer?",
-      "answer": "Yes. I am a Youth Initiatives (Mera Yuva Bharat) volunteer and have participated in youth-led initiatives, civic engagement programs, and Viksit Bharat campaigns.",
-      "keywords": "yfs,volunteer"
-    },
-    {
-      "category": "volunteering",
-      "question": "Have you received recognition for volunteering?",
-      "answer": "Yes. My portfolio states that I was recognised with a Certificate of Recognition by the Ministry of Youth Affairs & Sports.",
-      "keywords": "recognition,yfs"
-    },
-    {
       "category": "soft-skills",
       "question": "What are your soft skills?",
       "answer": "My listed soft skills include community leadership, rapid learning, technical documentation, teamwork, and discipline.",
       "keywords": "soft-skills"
-    },
-    {
-      "category": "soft-skills",
-      "question": "What makes you a good team member?",
-      "answer": "My volunteering experiences and project work have helped me develop teamwork, discipline, empathy, leadership, and problem-solving skills.",
-      "keywords": "teamwork,leadership"
     },
     {
       "category": "soft-skills",
@@ -2883,7 +2853,7 @@
     {
       "category": "Elevator Pitch",
       "question": "If you had 30 seconds to describe your edge as a developer, what would you say?",
-      "answer": "I bridge the gap between frontend user experience, robust backend APIs, and emerging AI/security tooling. Rather than just building static UI or writing raw scripts, I focus on end-to-end execution\u2014from containerizing apps in Docker and hardening endpoints to shipping live platforms like Placement Pro and Pure Weaves that solve real operational friction.",
+      "answer": "I bridge the gap between frontend user experience, robust backend APIs, and emerging AI/security tooling. Rather than just building static UI or writing raw scripts, I focus on end-to-end execution—from containerizing apps in Docker and hardening endpoints to shipping live platforms like Placement Pro and Pure Weaves that solve real operational friction.",
       "keywords": "pitch,summary,strengths,value proposition"
     },
     {
@@ -2913,14 +2883,8 @@
     {
       "category": "Continuous Learning",
       "question": "How do you keep up with rapid changes in web frameworks and AI?",
-      "answer": "I follow a build-to-learn methodology. Instead of only reading documentation, I build isolated proof-of-concept projects, test tools in sandbox environments, and earn structured certifications\u2014having completed over 86 technical courses. I also track open-source repositories and document developer workflows daily.",
+      "answer": "I follow a build-to-learn methodology. Instead of only reading documentation, I build isolated proof-of-concept projects, test tools in sandbox environments, and earn structured certifications—having completed over 86 technical courses. I also track open-source repositories and document developer workflows daily.",
       "keywords": "learning,adaptation,growth,certifications"
-    },
-    {
-      "category": "Teamwork & Conflict",
-      "question": "Describe a time you collaborated under pressure during an event or deadline.",
-      "answer": "During the setup for HACK4 SHIVAMOGGA, we needed an immediate, reliable registration portal and schedule system with rapid turnarounds. I took ownership of the landing page architecture and automated data sync into backend sheets under tight timelines, coordinating closely with faculty and student volunteers to ensure zero registration downtime.",
-      "keywords": "teamwork,hackathon,pressure,deadlines,collaboration"
     },
     {
       "category": "Code Quality",
@@ -2937,7 +2901,7 @@
     {
       "category": "Motivation",
       "question": "What drives you to build software every day?",
-      "answer": "I enjoy turning abstract logic into tools people actually use. Seeing a system go from an empty code editor to a containerized, live deployment handling real user requests\u2014like students checking placement opportunities or customers browsing an artisan catalog\u2014is what keeps me building every day.",
+      "answer": "I enjoy turning abstract logic into tools people actually use. Seeing a system go from an empty code editor to a containerized, live deployment handling real user requests—like students checking placement opportunities or customers browsing an artisan catalog—is what keeps me building every day.",
       "keywords": "motivation,passion,drive,developer mindset"
     },
     {
@@ -3015,7 +2979,7 @@
     {
       "category": "General",
       "question": "Do you know React?",
-      "answer": "Yes, at an intermediate level \u2014 I work with component architecture, custom hooks, state management, and Vite integration.",
+      "answer": "Yes, at an intermediate level — I work with component architecture, custom hooks, state management, and Vite integration.",
       "keywords": ""
     },
     {
@@ -3051,7 +3015,7 @@
     {
       "category": "General",
       "question": "Do you know Docker?",
-      "answer": "Yes, at an intermediate level \u2014 I work with Dockerfiles, containerization, and Docker Compose for microservices.",
+      "answer": "Yes, at an intermediate level — I work with Dockerfiles, containerization, and Docker Compose for microservices.",
       "keywords": ""
     },
     {
@@ -3063,7 +3027,7 @@
     {
       "category": "General",
       "question": "Do you have cybersecurity experience?",
-      "answer": "Yes, intermediate \u2014 I work with web security auditing, XSS/CSRF defenses, Kali Linux, and TryHackMe labs.",
+      "answer": "Yes, intermediate — I work with web security auditing, XSS/CSRF defenses, Kali Linux, and TryHackMe labs.",
       "keywords": ""
     },
     {
@@ -3141,7 +3105,7 @@
     {
       "category": "General",
       "question": "Do you have version control experience?",
-      "answer": "Yes, advanced \u2014 I use Git & GitHub for version control, branching models, merge conflict resolution, and GitHub Actions.",
+      "answer": "Yes, advanced — I use Git & GitHub for version control, branching models, merge conflict resolution, and GitHub Actions.",
       "keywords": ""
     },
     {
@@ -3207,13 +3171,13 @@
     {
       "category": "General",
       "question": "What is your educational background?",
-      "answer": "I completed my SSLC at School in Shivamogga, Karnataka (Completed \u00b7 April 2022), my PUC at PUC Institution in Shivamogga, Karnataka (Completed \u00b7 2022-2024), and I'm now pursuing BCA at Shivamogga, Karnataka.",
+      "answer": "I completed my SSLC at School in Shivamogga, Karnataka (Completed · April 2022), my PUC at PUC Institution in Shivamogga, Karnataka (Completed · 2022-2024), and I'm now pursuing BCA at Shivamogga, Karnataka.",
       "keywords": ""
     },
     {
       "category": "General",
       "question": "When did you finish your PUC?",
-      "answer": "I completed my Pre-University Course (PUC) from PUC Institution in Shivamogga, Karnataka (2022\u20132024).",
+      "answer": "I completed my Pre-University Course (PUC) from PUC Institution in Shivamogga, Karnataka (2022–2024).",
       "keywords": ""
     },
     {
@@ -3232,24 +3196,6 @@
       "category": "General",
       "question": "What are your personal interests?",
       "answer": "My interests include cybersecurity, computer networking, fish keeping, trekking, historical travel, electronics, and AI automation.",
-      "keywords": ""
-    },
-    {
-      "category": "General",
-      "question": "Are you involved in any volunteer work?",
-      "answer": "Yes, I'm an active community volunteer and a community volunteer (Mera Yuva Bharat) under the Ministry of Youth Affairs & Sports.",
-      "keywords": ""
-    },
-    {
-      "category": "General",
-      "question": "What is your role in NSS?",
-      "answer": "As an community volunteer (2025 \u2013 Present) with Community Initiatives \u00b7 Shivamogga, Karnataka Shivamogga, KA, I actively participate in community service, literacy, hygiene awareness, environmental sustainability, and social awareness programs across the Shivamogga region, developing teamwork, discipline, and leadership skills.",
-      "keywords": ""
-    },
-    {
-      "category": "General",
-      "question": "What is your role in YFS?",
-      "answer": "As a community volunteer since 2024, I've engaged in youth-led civic initiatives and Viksit Bharat campaigns, and received a Certificate of Recognition from the Ministry of Youth Affairs & Sports.",
       "keywords": ""
     },
     {
@@ -3291,7 +3237,7 @@
     {
       "category": "General",
       "question": "Do you have social media or GitHub?",
-      "answer": "Yes \u2014 GitHub: github.com/SanjayGL-8123, LinkedIn: linkedin.com/in/sanjaygl3006, and portfolio: sanjaygl.vercel.app.",
+      "answer": "Yes — GitHub: github.com/SanjayGL-8123, LinkedIn: linkedin.com/in/sanjaygl3006, and portfolio: sanjaygl.vercel.app.",
       "keywords": "github,linkedin,social"
     },
     {
@@ -3309,42 +3255,42 @@
     {
       "category": "General",
       "question": "Tell me about yourself",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications \u2014 including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL \u2014 I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e\u2011commerce technology.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
       "keywords": "about,yourself,bio,profile",
       "answer_type": "short"
     },
     {
       "category": "General",
       "question": "Tell me about yourself",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications \u2014 including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL \u2014 I have completed corporate workshops, web development internships (Milano Infotech & Oasis Infobyte), and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e\u2011commerce technology.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships (Milano Infotech & Oasis Infobyte). I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
       "keywords": "about,yourself,bio",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "Tell me about yourself",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications \u2014 including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL \u2014 I have completed corporate workshops, web development internships, and volunteer initiatives. I am a 3rd Year BCA student (2024\u20132027) at BCA Institution in Shivamogga, Karnataka, Shivamogga, currently interning at Milano Infotech in AI, ML, and Python development. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e\u2011commerce technology.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships. I am a 3rd Year BCA student (2024–2027) at BCA Institution in Shivamogga, Karnataka, Shivamogga, currently interning at Milano Infotech in AI, ML, and Python development. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
       "keywords": "about,yourself,bio,long",
       "answer_type": "long"
     },
     {
       "category": "General",
       "question": "Who are you?",
-      "answer": "I'm Sanjay G. L. I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I also run PureWeaves, an artisanal saree accessories brand.",
+      "answer": "I'm Sanjay G. L. I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I also run PureWeaves, an artisanal saree accessories brand.",
       "keywords": "who,identity",
       "answer_type": "short"
     },
     {
       "category": "General",
       "question": "Who are you?",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications, I have completed corporate workshops, web development internships at Milano Infotech, and run PureWeaves.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications, I have completed corporate workshops, web development internships at Milano Infotech, and run PureWeaves.",
       "keywords": "who,identity",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "Who are you?",
-      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI\u2011integrated web applications. I actively use AI workflows in my daily development process and have hands\u2011on experience in database design and management. With 86 certifications \u2014 including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL \u2014 I have completed corporate workshops, web development internships, and volunteer initiatives. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e\u2011commerce technology.",
+      "answer": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops, web development internships. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
       "keywords": "who,identity,long",
       "answer_type": "long"
     },
@@ -3358,21 +3304,21 @@
     {
       "category": "General",
       "question": "What do you do?",
-      "answer": "I build full stack web applications, AI systems, and machine learning models \u2014 combining frontend design, Python/Flask backends, and cloud deployment. I'm also currently interning at Milano Infotech in the AI/ML domain.",
+      "answer": "I build full stack web applications, AI systems, and machine learning models — combining frontend design, Python/Flask backends, and cloud deployment. I'm also currently interning at Milano Infotech in the AI/ML domain.",
       "keywords": "",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "What do you do?",
-      "answer": "I design and build intelligent web applications, AI assistants, and data-driven platforms \u2014 spanning frontend design (React, HTML/CSS/JS), backend development (Python, Flask, FastAPI), databases (SQL/PL-SQL), and machine learning (Scikit-learn, TensorFlow/Keras). I've delivered 29+ projects including AI chatbots, dataset quality tools, and ML risk-prediction systems, and I'm currently applying these skills through an internship at Milano Infotech.",
+      "answer": "I design and build intelligent web applications, AI assistants, and data-driven platforms — spanning frontend design (React, HTML/CSS/JS), backend development (Python, Flask, FastAPI), databases (SQL/PL-SQL), and machine learning (Scikit-learn, TensorFlow/Keras). I've delivered 29+ projects including AI chatbots, dataset quality tools, and ML risk-prediction systems, and I'm currently applying these skills through an internship at Milano Infotech.",
       "keywords": "",
       "answer_type": "long"
     },
     {
       "category": "General",
       "question": "Give me a quick intro",
-      "answer": "Hi, I'm Sanjay G. L. \u2014 Full Stack AI Developer and BCA student from Shivamogga, Karnataka.",
+      "answer": "Hi, I'm Sanjay G. L. — Full Stack AI Developer and BCA student from Shivamogga, Karnataka.",
       "keywords": "",
       "answer_type": "short"
     },
@@ -3386,14 +3332,14 @@
     {
       "category": "General",
       "question": "Give me a quick intro",
-      "answer": "Hi, I'm Sanjay G. L., a BCA student at Shivamogga, Karnataka, Shivamogga, currently in my 3rd year. I'm passionate about full stack development and AI \u2014 I've built 29+ projects (including AI assistants, a dataset quality monitoring tool, and an ML-based accident risk predictor) and earned 86 certificates along the way. I'm currently interning at Milano Infotech in AI/ML/Python, and beyond tech, I'm an community volunteer, trekker, and aquarium hobbyist.",
+      "answer": "Hi, I'm Sanjay G. L., a BCA student at Shivamogga, Karnataka, Shivamogga, currently in my 3rd year. I'm passionate about full stack development and AI — I've built 29+ projects (including AI assistants, a dataset quality monitoring tool, and an ML-based accident risk predictor) and earned 86 certificates along the way. I'm currently interning at Milano Infotech in AI/ML/Python.",
       "keywords": "",
       "answer_type": "long"
     },
     {
       "category": "General",
       "question": "Introduce yourself",
-      "answer": "I'm Sanjay G. L. \u2014 a BCA student and Full Stack AI Developer from Shivamogga, Karnataka.",
+      "answer": "I'm Sanjay G. L. — a BCA student and Full Stack AI Developer from Shivamogga, Karnataka.",
       "keywords": "",
       "answer_type": "short"
     },
@@ -3407,28 +3353,28 @@
     {
       "category": "General",
       "question": "Introduce yourself",
-      "answer": "I'm Sanjay G. L., a BCA student at Shivamogga, Karnataka, Shivamogga, in my 3rd year, 5th semester. I'm passionate about frontend development, AI architectures, and solving real-world problems with smart tech. I've built 29+ projects and earned 86 certificates across web development, AI, and machine learning, and I'm currently gaining hands-on experience through an internship at Milano Infotech. Outside of tech, I volunteer with NSS and YFS, and enjoy trekking, aquarium keeping, and history.",
+      "answer": "I'm Sanjay G. L., a BCA student at Shivamogga, Karnataka, Shivamogga, in my 3rd year, 5th semester. I'm passionate about frontend development, AI architectures, and solving real-world problems with smart tech. I've built 29+ projects and earned 86 certificates across web development, AI, and machine learning, and I'm currently gaining hands-on experience through an internship at Milano Infotech.",
       "keywords": "",
       "answer_type": "long"
     },
     {
       "category": "General",
       "question": "Can you describe yourself?",
-      "answer": "Sure \u2014 I'm Sanjay G. L., a BCA student and aspiring Full Stack AI Engineer from Shivamogga.",
+      "answer": "Sure — I'm Sanjay G. L., a BCA student and aspiring Full Stack AI Engineer from Shivamogga.",
       "keywords": "",
       "answer_type": "short"
     },
     {
       "category": "General",
       "question": "Can you describe yourself?",
-      "answer": "I'd describe myself as a disciplined, curious learner \u2014 a BCA student who's passionate about AI, web development, and problem-solving. I document my AI workflows daily and I'm always exploring new tech, from cybersecurity to cloud deployment.",
+      "answer": "I'd describe myself as a disciplined, curious learner — a BCA student who's passionate about AI, web development, and problem-solving. I document my AI workflows daily and I'm always exploring new tech, from cybersecurity to cloud deployment.",
       "keywords": "",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "Can you describe yourself?",
-      "answer": "I'd describe myself as a disciplined and driven learner who documents AI workflows daily to sharpen coding efficiency. I'm currently a BCA student at Shivamogga, Karnataka, Shivamogga, with a strong interest in frontend development, modern AI architectures, server management, and database design using SQL/PL-SQL. Beyond academics, I'm an technical volunteer work, an aquarium hobbyist, a trekker, and a history enthusiast \u2014 all of which have shaped my teamwork, empathy, and problem-solving abilities.",
+      "answer": "I'd describe myself as a disciplined and driven learner who documents AI workflows daily to sharpen coding efficiency. I'm currently a BCA student at Shivamogga, Karnataka, Shivamogga, with a strong interest in frontend development, modern AI architectures, server management, and database design using SQL/PL-SQL. Beyond academics, I'm an an aquarium hobbyist, a trekker, and a history enthusiast — all of which have shaped my teamwork, empathy, and problem-solving abilities.",
       "keywords": "",
       "answer_type": "long"
     },
@@ -3442,14 +3388,14 @@
     {
       "category": "General",
       "question": "What's your background?",
-      "answer": "My background is in computer applications \u2014 I completed my schooling in Shivamogga, and I'm now in the 3rd year of my BCA at Shivamogga, Karnataka. Alongside my studies, I've built 29+ projects and interned at Milano Infotech in AI/ML.",
+      "answer": "My background is in computer applications — I completed my schooling in Shivamogga, and I'm now in the 3rd year of my BCA at Shivamogga, Karnataka. Alongside my studies, I've built 29+ projects and interned at Milano Infotech in AI/ML.",
       "keywords": "",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "What's your background?",
-      "answer": "I completed my SSLC at School in Shivamogga, Karnataka and my PUC at PUC Institution in Shivamogga, Karnataka, both in Shivamogga. I'm now in the 3rd year of my BCA at BCA Institution in Shivamogga, Karnataka. Over this time, I've built a strong technical background across web development, Python, databases, and AI/ML, delivering 29+ projects and earning 86 certificates. I've also gained practical experience through an internship at Milano Infotech and volunteer roles with NSS and YFS.",
+      "answer": "I completed my SSLC at School in Shivamogga, Karnataka and my PUC at PUC Institution in Shivamogga, Karnataka, both in Shivamogga. I'm now in the 3rd year of my BCA at BCA Institution in Shivamogga, Karnataka. Over this time, I've built a strong technical background across web development, Python, databases, and AI/ML, delivering 29+ projects and earning 86 certificates. I've also gained practical experience through an internship at Milano Infotech.",
       "keywords": "",
       "answer_type": "long"
     },
@@ -3470,7 +3416,7 @@
     {
       "category": "General",
       "question": "Why should we consider you?",
-      "answer": "I bring hands-on experience across the full stack \u2014 from frontend design and Python/Flask backends to machine learning models and cloud deployment \u2014 backed by 29+ completed projects and 86 certificates. I'm a disciplined, fast learner who documents AI workflows daily to keep improving, and I'm currently applying these skills in a real internship at Milano Infotech in the AI/ML domain. Beyond technical ability, my volunteer work with NSS and YFS has strengthened my teamwork, leadership, and communication skills, which I bring into every project I work on.",
+      "answer": "I bring hands-on experience across the full stack — from frontend design and Python/Flask backends to machine learning models and cloud deployment — backed by 29+ completed projects and 86 certificates. I'm a disciplined, fast learner who documents AI workflows daily to keep improving, and I'm currently applying these skills in a real internship at Milano Infotech in the AI/ML domain.",
       "keywords": "",
       "answer_type": "long"
     },
@@ -3484,14 +3430,14 @@
     {
       "category": "General",
       "question": "What makes you unique?",
-      "answer": "What sets me apart is combining frontend, backend, database, and AI/ML skills into complete, deployed projects \u2014 not just theory. I document my AI workflows daily and I'm equally comfortable in cybersecurity labs, ML notebooks, and React codebases.",
+      "answer": "What sets me apart is combining frontend, backend, database, and AI/ML skills into complete, deployed projects — not just theory. I document my AI workflows daily and I'm equally comfortable in cybersecurity labs, ML notebooks, and React codebases.",
       "keywords": "",
       "answer_type": "medium"
     },
     {
       "category": "General",
       "question": "What makes you unique?",
-      "answer": "What makes me unique is the breadth of my hands-on experience \u2014 I don't just learn concepts, I ship complete projects that combine frontend design, secure backend APIs, database architecture, and machine learning. I've built AI assistants, dataset quality tools, and ML-based prediction systems, all while documenting my AI workflows daily to keep refining my process. On top of that, my volunteer work with NSS and YFS and my interests in trekking, history, and aquarium keeping give me a well-rounded perspective that shapes how I approach problems and work with people.",
+      "answer": "What makes me unique is the breadth of my hands-on experience — I don't just learn concepts, I ship complete projects that combine frontend design, secure backend APIs, database architecture, and machine learning. I've built AI assistants, dataset quality tools, and ML-based prediction systems, all while documenting my AI workflows daily to keep refining my process.",
       "keywords": "",
       "answer_type": "long"
     }
@@ -3506,7 +3452,7 @@
         "PathwayCompletionCertificate"
       ],
       "id": "https://academy.openai.com/certificate/198187379",
-      "name": "Pathway Completion Certificate \u2014 Apply AI at Work",
+      "name": "Pathway Completion Certificate — Apply AI at Work",
       "description": "Completed all three Apply AI at Work Pathway courses and passed each assessment with a score of 80% or higher.",
       "image": "assets/openai-apply-ai-at-work.webp",
       "badge": "assets/openai-academy-badge.webp",

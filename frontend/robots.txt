@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin-console
+Disallow: /api/admin/
 
 Sitemap: https://sanjaygl.vercel.app/sitemap.xml

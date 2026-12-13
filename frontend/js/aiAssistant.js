@@ -920,7 +920,7 @@
     }
 
     if (qLower.includes('certif') || qLower.includes('award') || qLower.includes('credential')) {
-      return `🎓 **Top Verified Certifications & Honors**:\n1. **OpenAI Academy — Apply AI at Work**: Pathway Completion Certificate (Credential ID: 198187379 · Oct 24, 2026 · Score ≥80%)\n2. **OpenAI Academy — AI Foundations**: Official Verified Credential & Badge (2026)\n3. **AI, ML & Python Developer Intern**: Milano Infotech (Aug 2026 – Present)\n4. **Star Performer — Web Dev Internship**: Oasis Infobyte (AICTE OIB-SIP · Mar 2026)\n5. **AI-Powered Shopping ads Certification**: Google Skillshop (Credential ID: 0c84bba4 · June 2026)\n6. **PRAVIDHI — State Level Tech Fest**: JSS College Mysore (2026)\n7. **Hands-on Workshop on Agentic AI**: Anvesana TBI — Unriddle Tech (6 June 2026)\n8. **Online Quiz on Safe & Responsible AI**: MeitY / Digital India (2026)\n9. **National Road Safety Quiz**: Ministry of Road Transport & Highways (2026)\n10. **Government CPR & First Aid**: State Health & Emergency Services (2024)`;
+      return `🎓 **Top Verified Certifications & Honors**:\n1. **OpenAI Academy — Apply AI at Work**: Pathway Completion Certificate (Credential ID: 198187379 · Oct 24, 2026 · Score ≥80%)\n2. **OpenAI Academy — AI Foundations**: Official Verified Credential & Badge (2026)\n3. **AI, ML & Python Developer Intern**: Milano Infotech (Aug 2026 – Present)\n4. **Graduate Trainee (Python with AI and ML)**: Abeyaantrix Engineering Solutions (06/08/2026 – 10/10/2026)\n5. **Star Performer — Web Dev Internship**: Oasis Infobyte (AICTE OIB-SIP · 05/02/2026 – 15/03/2026)\n6. **Hackathon 3.0 — Solve for Society**: Certificate of Excellence (9 Oct 2026)\n7. **PRAVIDHI — State Level BCA Tech Fest**: Coding Event (4–5 Mar 2026)\n8. **Microsoft Azure Fundamentals (AZ-900)** & **Microsoft Copilot**\n9. **IBM SkillsBuild & Tech Mahindra Foundation**: Cybersecurity Fundamentals\n10. **86 Certifications Total** across AI, Full-Stack, Databases & Security.`;
     }
 
     if (qLower.includes('contact') || qLower.includes('email') || qLower.includes('phone') || qLower.includes('hire') || qLower.includes('freelance') || qLower.includes('reach')) {
@@ -943,7 +943,7 @@
       return `🤖 **Autonomous AI Agent Workflows**:\nAn AI Agent perceives its environment, breaks complex goals into multi-step execution plans, dynamically selects and invokes external tools (APIs, web browsers, SQL queries), evaluates results, and iterates autonomously until fulfilling the objective.`;
     }
 
-    return `I am **Sanjay AIOS v2.5**! You can ask me any question about Sanjay's education (BCA 2024–2026 at PES IAMS), his internships (Milano Infotech, Oasis Infobyte Star Performer), his projects (DataGauge, DermAI, Smart Attendance, PureWeaves, Vinayaka), verified certificates (including OpenAI Academy & Google Skillshop), or his live portfolio at [sanjaygl.vercel.app](https://sanjaygl.vercel.app).`;
+    return `I am **Sanjay AI**! You can ask me any question about Sanjay's education (BCA 2024–2027, Shivamogga, Karnataka), his internships (Milano Infotech, Abeyaantrix Engineering Solutions, Oasis Infobyte Star Performer), his 117 projects (DataGauge, DermAI, Smart Attendance, PureWeaves, Vinayaka), 86 certifications (including OpenAI Academy & Microsoft), or his live portfolio at [sanjaygl.vercel.app](https://sanjaygl.vercel.app).`;
   }
 
 })();

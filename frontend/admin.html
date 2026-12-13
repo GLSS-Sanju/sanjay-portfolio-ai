@@ -6,67 +6,76 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Admin Console — Sanjay Portfolio</title>
   <style>
-    :root { --bg:#080d19; --card:#101829; --line:rgba(255,255,255,0.1); --text:#f1f5f9; --muted:#94a3b8; --blue:#2f6fed; --mint:#16c098; --red:#ef4444; }
+    :root { --bg:#080d19; --card:#101829; --line:rgba(255,255,255,0.12); --text:#f1f5f9; --muted:#94a3b8; --blue:#2f6fed; --mint:#16c098; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:24px; }
-    .wrap { max-width:1180px; margin:0 auto; }
-    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin-bottom:20px; }
-    .login-box { max-width:400px; margin:12vh auto; }
-    h1 { font-size:1.5rem; margin-bottom:6px; }
-    h2 { font-size:1.1rem; margin-bottom:14px; color:#bfdbfe; }
-    p.sub { color:var(--muted); font-size:0.9rem; margin-bottom:18px; }
-    label { display:block; font-size:0.82rem; color:var(--muted); margin-bottom:6px; }
-    input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0b1220; color:var(--text); margin-bottom:14px; font-size:0.95rem; }
-    button { background:var(--blue); color:#fff; border:none; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:0.9rem; }
-    button:hover { opacity:0.92; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:18px; }
+    .wrap { max-width:1200px; margin:0 auto; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:20px; }
+    .login-box { max-width:420px; margin:10vh auto; }
+    h1 { font-size:1.45rem; margin-bottom:6px; }
+    h2 { font-size:1.08rem; margin-bottom:12px; color:#bfdbfe; }
+    p.sub { color:var(--muted); font-size:0.9rem; margin-bottom:16px; }
+    label { display:block; font-size:0.84rem; color:var(--muted); margin-bottom:6px; }
+    input, textarea { width:100%; min-height:44px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:#0b1220; color:var(--text); margin-bottom:12px; font-size:0.95rem; }
+    input:focus, textarea:focus, button:focus { outline:2px solid var(--mint); outline-offset:2px; }
+    .pw-row { position:relative; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+    .pw-row input { margin-bottom:0; flex:1; }
+    button { background:var(--blue); color:#fff; border:none; border-radius:8px; min-height:44px; padding:10px 16px; font-weight:600; cursor:pointer; font-size:0.9rem; }
+    button:disabled { opacity:0.5; cursor:not-allowed; }
     button.ghost { background:transparent; border:1px solid var(--line); color:var(--text); }
     button.mint { background:var(--mint); color:#042f2e; }
-    .err { color:#fca5a5; font-size:0.85rem; margin-top:10px; min-height:1.2em; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:20px; }
-    .actions { display:flex; gap:10px; flex-wrap:wrap; }
-    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin-bottom:20px; }
-    .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; }
-    .stat b { display:block; font-size:1.8rem; color:var(--mint); }
+    button.btn-sm { min-height:36px; padding:6px 12px; font-size:0.8rem; }
+    .err { color:#fca5a5; font-size:0.86rem; margin-top:10px; min-height:1.2em; }
+    .topbar, .filter-bar, .pager { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .filter-bar input { width:auto; min-width:160px; margin-bottom:0; flex:1; }
+    .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:14px; margin-bottom:20px; }
+    .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .stat b { display:block; font-size:1.65rem; color:var(--mint); }
     .stat span { font-size:0.82rem; color:var(--muted); }
-    .table-wrap { overflow-x:auto; }
+    .table-wrap { overflow-x:auto; width:100%; }
     table { width:100%; border-collapse:collapse; font-size:0.86rem; }
     th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
     th { color:var(--muted); font-weight:600; white-space:nowrap; }
-    td { max-width:360px; word-break:break-word; }
+    td { max-width:340px; word-break:break-word; }
     .hidden { display:none !important; }
-    .msg { color:var(--mint); font-size:0.86rem; margin-left:8px; }
+    .msg { font-size:0.86rem; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="wrap">
     <!-- Login View -->
-    <div id="login-view" class="card login-box">
-      <h1>Admin Console</h1>
+    <section id="login-view" class="card login-box" aria-labelledby="login-heading">
+      <h1 id="login-heading">Admin Console</h1>
       <p class="sub">Authorized access only.</p>
       <form id="login-form" autocomplete="on">
         <label for="username">Username</label>
         <input id="username" name="username" type="text" autocomplete="username" required>
         <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required>
-        <button type="submit" style="width:100%;">Sign In</button>
-        <div id="login-err" class="err"></div>
+        <div class="pw-row">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" id="toggle-pw" class="ghost" aria-label="Show or hide password" aria-pressed="false">Show</button>
+        </div>
+        <button id="login-btn" type="submit" style="width:100%;">Sign In</button>
+        <div id="login-err" class="err" role="status" aria-live="polite"></div>
       </form>
-    </div>
+    </section>
 
-    <!-- Dashboard View -->
-    <div id="dash-view" class="hidden">
-      <div class="topbar">
+    <!-- Dashboard View (stays hidden & empty until authenticated) -->
+    <section id="dash-view" class="hidden" aria-label="Admin Dashboard">
+      <header class="topbar">
         <div>
           <h1>Portfolio AI Admin Dashboard</h1>
           <p class="sub" style="margin:0;">Signed in as <span id="admin-user">admin</span></p>
         </div>
         <div class="actions">
-          <button class="mint" id="btn-rebuild">Rebuild Compressed Dataset</button>
-          <button class="ghost" id="btn-refresh">Refresh</button>
-          <button class="ghost" id="btn-logout">Logout</button>
-          <span id="status-msg" class="msg"></span>
+          <button type="button" class="mint" id="btn-rebuild">Rebuild Compressed Dataset</button>
+          <button type="button" class="ghost" id="btn-retention">Purge &gt;90d Logs</button>
+          <button type="button" class="ghost" id="btn-refresh">Refresh</button>
+          <button type="button" class="ghost" id="btn-logout">Logout</button>
         </div>
-      </div>
+      </header>
+      <p id="status-msg" class="msg" role="status" aria-live="polite" style="margin-bottom:14px;"></p>
 
       <div class="stats">
         <div class="stat"><b id="s-chats">0</b><span>Total Agent Messages</span></div>
@@ -74,14 +83,44 @@
         <div class="stat"><b id="s-qs">0</b><span>Tracked Questions</span></div>
         <div class="stat"><b id="s-consents">0</b><span>Accepted Cookie Logs</span></div>
         <div class="stat"><b id="s-learned">0</b><span>Live Learned Items</span></div>
-        <div class="stat"><b id="s-nn" style="font-size:1.05rem;line-height:1.4;">—</b><span>Neural Network</span></div>
+        <div class="stat"><b id="s-nn" style="font-size:1rem;line-height:1.4;">—</b><span>Neural Network</span></div>
       </div>
 
       <div class="card">
-        <h2>Live Learned Knowledge (Verified Owner Training)</h2>
+        <h2>Search, Date Filter &amp; CSV Export</h2>
+        <div class="filter-bar">
+          <label for="filter-q" class="hidden">Search</label>
+          <input id="filter-q" type="search" placeholder="Search questions, replies, masked IPs...">
+          <label for="filter-from" class="hidden">From Date</label>
+          <input id="filter-from" type="date" aria-label="From date">
+          <label for="filter-to" class="hidden">To Date</label>
+          <input id="filter-to" type="date" aria-label="To date">
+          <button type="button" id="btn-filter">Apply Filters</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost btn-sm" data-export="chats">Export Chats CSV</button>
+          <button type="button" class="ghost btn-sm" data-export="questions">Export Questions CSV</button>
+          <button type="button" class="ghost btn-sm" data-export="consents">Export Consents CSV</button>
+          <button type="button" class="ghost btn-sm" data-export="learned">Export Learned CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Teach AI Agent &amp; Retrain Neural Network</h2>
+        <form id="learn-form">
+          <label for="learn-q">Question / Topic</label>
+          <input id="learn-q" type="text" placeholder="e.g. What is Sanjay's latest certification?" maxlength="250" required>
+          <label for="learn-a">Verified Answer</label>
+          <input id="learn-a" type="text" placeholder="e.g. Sanjay completed ..." maxlength="1500" required>
+          <button type="submit" class="mint">Save &amp; Retrain Neural Network</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Live Learned Knowledge</h2>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Time (UTC)</th><th>Question / Topic</th><th>Learned Answer</th></tr></thead>
+            <thead><tr><th>Time (UTC)</th><th>Question / Topic</th><th>Learned Answer</th><th>Action</th></tr></thead>
             <tbody id="tb-learned"></tbody>
           </table>
         </div>
@@ -98,149 +137,45 @@
       </div>
 
       <div class="card">
-        <h2>Agent Chat History</h2>
+        <h2>Agent Chat History (PII Redacted)</h2>
+        <div class="pager">
+          <span id="page-info" class="sub" style="margin:0;">Page 1 of 1</span>
+          <div class="actions">
+            <button type="button" id="btn-prev" class="ghost btn-sm">Previous</button>
+            <button type="button" id="btn-next" class="ghost btn-sm">Next</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Time (UTC)</th><th>Session</th><th>Question</th><th>Agent Reply</th></tr></thead>
+            <thead><tr><th>Time (UTC)</th><th>Session</th><th>Question</th><th>Agent Reply</th><th>Action</th></tr></thead>
             <tbody id="tb-chats"></tbody>
           </table>
         </div>
       </div>
 
       <div class="card">
-        <h2>Consented Cookie &amp; IP Logs</h2>
-        <p class="sub">Only visitors who explicitly clicked Accept on the cookie banner are recorded here.</p>
+        <h2>Consented Cookie &amp; Masked IP Logs</h2>
+        <p class="sub">Only visitors who clicked Accept are recorded here. IPv4 addresses are masked (last octet zeroed) and retained for 90 days.</p>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Time (UTC)</th><th>IP Address</th><th>Page</th><th>Cookies</th><th>User Agent</th></tr></thead>
+            <thead><tr><th>Time (UTC)</th><th>Masked IP</th><th>Page</th><th>Cookies</th><th>User Agent</th><th>Action</th></tr></thead>
             <tbody id="tb-consents"></tbody>
           </table>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script>
-    const loginView = document.getElementById('login-view');
-    const dashView = document.getElementById('dash-view');
-    const loginErr = document.getElementById('login-err');
-    const statusMsg = document.getElementById('status-msg');
+      <div class="card">
+        <h2>Admin Security Audit Log</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Result</th><th>Masked IP</th></tr></thead>
+            <tbody id="tb-audits"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    function cell(text) {
-      const td = document.createElement('td');
-      td.textContent = text == null ? '' : String(text);
-      return td;
-    }
-
-    function fmtTime(iso) {
-      return iso ? iso.replace('T', ' ').slice(0, 19) : '';
-    }
-
-    async function loadDashboard() {
-      const res = await fetch('/api/admin/dashboard', { credentials: 'same-origin' });
-      if (res.status === 401) {
-        dashView.classList.add('hidden');
-        loginView.classList.remove('hidden');
-        return;
-      }
-      const data = await res.json();
-      document.getElementById('s-chats').textContent = data.stats.total_chats;
-      document.getElementById('s-sessions').textContent = data.stats.unique_sessions;
-      document.getElementById('s-qs').textContent = data.stats.tracked_questions;
-      document.getElementById('s-consents').textContent = data.stats.accepted_consents;
-      document.getElementById('s-learned').textContent = data.stats.learned_count || 0;
-      const nn = data.stats.neural_network || {};
-      document.getElementById('s-nn').textContent = nn.trained
-        ? `${nn.architecture} · loss ${nn.last_loss}`
-        : 'Not trained';
-
-      const tbLearned = document.getElementById('tb-learned');
-      tbLearned.innerHTML = '';
-      (data.learned || []).forEach(l => {
-        const tr = document.createElement('tr');
-        tr.append(cell(fmtTime(l.created_at)), cell(l.question), cell(l.answer));
-        tbLearned.appendChild(tr);
-      });
-
-      const tbQs = document.getElementById('tb-qs');
-      tbQs.innerHTML = '';
-      data.top_questions.forEach(q => {
-        const tr = document.createElement('tr');
-        tr.append(cell(q.question), cell(q.hit_count), cell(fmtTime(q.last_asked)));
-        tbQs.appendChild(tr);
-      });
-
-      const tbChats = document.getElementById('tb-chats');
-      tbChats.innerHTML = '';
-      data.chats.forEach(c => {
-        const tr = document.createElement('tr');
-        tr.append(cell(fmtTime(c.timestamp)), cell(c.session_id), cell(c.user_message), cell(c.agent_response));
-        tbChats.appendChild(tr);
-      });
-
-      const tbConsents = document.getElementById('tb-consents');
-      tbConsents.innerHTML = '';
-      data.consents.forEach(k => {
-        const tr = document.createElement('tr');
-        tr.append(cell(fmtTime(k.timestamp)), cell(k.ip_address), cell(k.page), cell(k.cookies_info), cell(k.user_agent));
-        tbConsents.appendChild(tr);
-      });
-
-      loginView.classList.add('hidden');
-      dashView.classList.remove('hidden');
-    }
-
-    document.getElementById('login-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      loginErr.textContent = '';
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value;
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        loginErr.textContent = data.message || 'Sign in failed.';
-        return;
-      }
-      document.getElementById('admin-user').textContent = data.user || username;
-      document.getElementById('password').value = '';
-      loadDashboard();
-    });
-
-    document.getElementById('btn-refresh').addEventListener('click', () => {
-      statusMsg.textContent = '';
-      loadDashboard();
-    });
-
-    document.getElementById('btn-logout').addEventListener('click', async () => {
-      await fetch('/api/admin/logout', { method: 'POST', credentials: 'same-origin' });
-      dashView.classList.add('hidden');
-      loginView.classList.remove('hidden');
-    });
-
-    document.getElementById('btn-rebuild').addEventListener('click', async () => {
-      statusMsg.textContent = 'Rebuilding...';
-      const res = await fetch('/api/admin/rebuild-dataset', { method: 'POST', credentials: 'same-origin' });
-      const data = await res.json().catch(() => ({}));
-      statusMsg.textContent = res.ok
-        ? `Rebuilt (${data.manifest.counts.qna_pairs} Q&A, ${data.manifest.compressed_bytes} bytes)`
-        : (data.message || 'Rebuild failed');
-    });
-
-    // Auto-check existing session
-    fetch('/api/admin/me', { credentials: 'same-origin' })
-      .then(r => r.ok ? r.json() : null)
-      .then(info => {
-        if (info && info.authenticated) {
-          document.getElementById('admin-user').textContent = info.user || 'admin';
-          loadDashboard();
-        }
-      })
-      .catch(() => {});
-  </script>
+  <script src="/js/admin.js" defer></script>
 </body>
 </html>
