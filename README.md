@@ -21,7 +21,7 @@ Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI a
   3. **Oasis Infobyte (AICTE OIB-SIP)** — Web Development & Designing Intern, Star Performer (`05/02/2026 – 15/03/2026`, ID: `OIB/F1/IP353`)
 - **Compressed Auto-Updating AI Dataset (`agent_dataset/`) & Built-in Neural Network (`backend/neural_agent.py`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (~30.1 KB, **74.7% compressed**, **211 Q&A pairs**) alongside pre-trained compressed weights (`neural_weights.json.gz` for a pure-Python 2-layer MLP). Automatically rebuilds locally when any source file hash changes.
 - **WebP-Only Visual Assets:** All raster assets in `frontend/assets/` use `.webp` format, including the `1200×630` Open Graph preview card (`og-preview.webp`).
-- **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`), Origin/Referer CSRF verification, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated unit + Playwright E2E CI.
+- **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`), Origin/Referer CSRF verification, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated local unit + Playwright E2E tests.
 - **Privacy & DPDP Act 2023 Compliance:** Cookie consent banner logs masked IPv4 (`a.b.c.0`) / hashed IPv6 **only** on explicit **Accept** (nothing on **Decline**), redacts emails/phones in stored chat logs, and enforces automatic 90-day retention purge.
 
 ---
@@ -58,7 +58,6 @@ portfolio-with-agent/
 ├── tests/                      # Automated security, content & Playwright E2E suites
 │   ├── test_security_and_api.py
 │   └── test_e2e_playwright.py
-├── .github/workflows/ci.yml    # GitHub Actions CI (tests, pip-audit, gitleaks)
 ├── docker/                     # Docker configuration
 │   ├── Dockerfile
 │   ├── docker-compose.yml
