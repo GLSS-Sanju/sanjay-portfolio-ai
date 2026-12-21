@@ -4,6 +4,7 @@ Full-stack developer portfolio for **Sanjay G. L.** — Full-Stack Developer, Py
 
 Powered by a hardened Python Flask backend, a built-in mini AI agent with a pure-Python 2-layer MLP neural classifier, a gzip-compressed auto-updating dataset, **117 projects**, **86 certifications**, **3 internships/traineeships**, and DPDP-aligned cookie consent logging.
 
+- **Repository:** [github.com/GLSS-Sanju/sanjay-portfolio-ai](https://github.com/GLSS-Sanju/sanjay-portfolio-ai)
 - **Live Portfolio:** [https://sanjaygl.vercel.app/](https://sanjaygl.vercel.app/)
 - **Live Project Hub:** [https://sanjay-project-hub.vercel.app/](https://sanjay-project-hub.vercel.app/)
 - **GitHub:** [@SanjayGL-8123](https://github.com/SanjayGL-8123) · [@sanjayGL2006](https://github.com/sanjayGL2006)
@@ -149,6 +150,3 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 <p align="center">
   <sub>Designed &amp; Engineered by Sanjay G. L. · Built with Flask, Modern Web Standards &amp; Mini AI Agent.</sub>
 </p>
-#   s a n j a y - p o r t f o l i o - a i  
- #   s a n j a y - p o r t f o l i o - a i  
- 
