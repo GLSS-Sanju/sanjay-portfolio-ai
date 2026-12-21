@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "framework": null,
   "builds": [
     {
       "src": "backend/api/index.py",
@@ -11,8 +12,7 @@
           "backend/**",
           "data/**",
           "agent_dataset/**",
-          "sanjay-ai-agent/**",
-          "database/**"
+          "sanjay-ai-agent/**"
         ]
       }
     }
