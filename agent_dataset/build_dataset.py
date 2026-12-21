@@ -142,7 +142,7 @@ def build_dataset() -> Tuple[Dict[str, Any], Dict[str, Any]]:
         },
         {
             "question": "What are Sanjay's top technical skills for a software or AI role?",
-            "answer": "Languages: Python, Java, JavaScript (ES6+), C/C++, PHP, SQL, HTML5, CSS3. Frameworks: FastAPI, Flask, React, Node.js, Electron.js, Socket.IO. AI/ML: Scikit-learn, TensorFlow/Keras, OpenCV, YOLOv8, CNNs, Gemini API, Prompt Engineering, Agentic AI workflows. Databases: MySQL, SQLite, PostgreSQL (basics). Tools/Cloud: Git, GitHub, Docker, Kubernetes, Vercel, Google Cloud Run, Azure Fundamentals, Kali Linux.",
+            "answer": "Languages: Python, Java, JavaScript (ES6+), C/C++, PHP, SQL, HTML5, CSS3. Frameworks: FastAPI, Flask, React, Node.js, Electron.js, Socket.IO. AI/ML: Scikit-learn, TensorFlow/Keras, OpenCV, YOLOv8, CNNs, Gemini API, Prompt Engineering, Agentic AI workflows. Databases: MySQL, SQLite, PostgreSQL (basics). Tools/Cloud: Git, GitHub, Docker, Vercel, Google Cloud Run, Azure Fundamentals, Kali Linux.",
             "category": "recruiter",
         },
         {

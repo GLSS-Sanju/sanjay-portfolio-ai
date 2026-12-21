@@ -594,14 +594,13 @@
         "id": 114,
         "title": "Placement Pro SPVM³",
         "category": "Management & Enterprise Systems",
-        "tagline": "Campus Recruitment & Placement System with Docker & Kubernetes.",
-        "description": "Smart College Placement & Campus Recruitment Management System built with Python Flask, PHP, Docker, Kubernetes & Vercel.",
+        "tagline": "Campus Recruitment & Placement System with Docker.",
+        "description": "Smart College Placement & Campus Recruitment Management System built with Python Flask, PHP, Docker & Vercel.",
         "tech": [
           "Python",
           "Flask",
           "PHP",
           "Docker",
-          "Kubernetes",
           "MySQL"
         ],
         "github": "https://github.com/SanjayGL-8123/placement-pro-SPVM3",
@@ -2186,7 +2185,7 @@
     },
     {
       "name": "Text-to-Image Studio",
-      "description": "AI image generation app with a 3-tier fallback, Docker, and Kubernetes support."
+      "description": "AI image generation app with a 3-tier fallback and Docker support."
     },
     {
       "name": "Vibe Chat",
@@ -2413,7 +2412,7 @@
     {
       "category": "skills",
       "question": "Do you know Git and GitHub?",
-      "answer": "Yes. Git and GitHub are among my advanced skills. I work with version control, branching, merge conflict resolution, and GitHub Actions.",
+      "answer": "Yes. Git and GitHub are among my advanced skills. I work with version control, branching, and merge conflict resolution.",
       "keywords": "git,github,version-control"
     },
     {
@@ -2421,12 +2420,6 @@
       "question": "Do you know Docker?",
       "answer": "Yes. I have intermediate Docker knowledge, including Dockerfiles, containerization, Docker Compose, and microservice environments.",
       "keywords": "docker,containers"
-    },
-    {
-      "category": "skills",
-      "question": "Do you know Kubernetes?",
-      "answer": "Yes. I work with Kubernetes orchestration, cluster manifests, container scheduling, and scalable cloud deployments.",
-      "keywords": "kubernetes,k8s,orchestration,containers"
     },
     {
       "category": "skills",
@@ -2467,7 +2460,7 @@
     {
       "category": "skills",
       "question": "What are you currently learning?",
-      "answer": "I am currently developing my knowledge in Artificial Intelligence, Machine Learning, Docker, Electron.js, Kali Linux, GitHub Actions, and prompt engineering.",
+      "answer": "I am currently developing my knowledge in Artificial Intelligence, Machine Learning, Docker, Electron.js, Kali Linux, and prompt engineering.",
       "keywords": "learning,current"
     },
     {
@@ -3087,7 +3080,7 @@
     {
       "category": "General",
       "question": "What skills are you currently learning?",
-      "answer": "I'm currently learning Artificial Intelligence, Machine Learning, Docker, Electron.js, Kali Linux, GitHub Actions, and Prompt Engineering.",
+      "answer": "I'm currently learning Artificial Intelligence, Machine Learning, Docker, Electron.js, Kali Linux, and Prompt Engineering.",
       "keywords": ""
     },
     {
@@ -3105,7 +3098,7 @@
     {
       "category": "General",
       "question": "Do you have version control experience?",
-      "answer": "Yes, advanced — I use Git & GitHub for version control, branching models, merge conflict resolution, and GitHub Actions.",
+      "answer": "Yes, advanced — I use Git & GitHub for version control, branching models, and merge conflict resolution.",
       "keywords": ""
     },
     {

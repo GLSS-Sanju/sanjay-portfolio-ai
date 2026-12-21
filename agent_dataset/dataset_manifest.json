@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "updated_at": "2026-12-13T10:31:56.268813+00:00",
+  "updated_at": "2026-12-21T12:42:41.941973+00:00",
   "compressed_file": "agent_dataset/sanjay_dataset.json.gz",
-  "raw_bytes": 118790,
-  "compressed_bytes": 30100,
+  "raw_bytes": 118490,
+  "compressed_bytes": 30012,
   "compression_saved_percent": 74.7,
   "counts": {
     "projects": 117,
@@ -11,15 +11,25 @@
     "certifications_listed": 33,
     "internships": 3,
     "hobbies": 10,
-    "qna_pairs": 211
+    "qna_pairs": 210
+  },
+  "neural_network": {
+    "trained": true,
+    "architecture": "MLP (311 -> 24 ReLU -> 174 Softmax)",
+    "vocab_size": 311,
+    "hidden_neurons": 24,
+    "classes": 174,
+    "epochs": 24,
+    "last_loss": 2.685,
+    "weights_bytes": 52332
   },
   "source_hashes": {
-    "identity": "34c5e2bcc400d2512392a2d45ff0bd3c176aa7d4ce7441fceecadc110331c380",
+    "identity": "5dc16a4133086101cc2553332ef07c8ffecae71eddb563395a77b4952d863559",
     "projects": "6c139d38256d2cf6a90e52214cddc2dc2f71b8bfb54e8a7c47080cb113224d28",
-    "knowledge": "4fca0d0fed25b65b71dc4b8e7883edd9666fa4945f260efc575b3e5046b06ae0",
+    "knowledge": "e4c48c54998837643f1389f61041ef5ebf359a2696464c96bc6dc1ff73c47a62",
     "personal_profile": "5f8eb75fd42463f7d8f79e578ded4afbe98d07b20a0b6c0949db8e32a35334cf",
-    "skills": "b9a00a4c70b5abdefd6815557a904896092c390f03330f5a97d423e1163d138f",
+    "skills": "e7f876e72baf18d9172dc97c31689e982522c34416ab4ec9716540232b7e007a",
     "education": "effb98e631298401808b0aaa86268fff94c67755af55a986fdd00ab7f47b25f4",
-    "system_prompt": "92419f36a1d682fe35ac6635832ceba93c999732435450e8d237a230407a10a0"
+    "system_prompt": "4e15868a632ccc1ffd8ca9e3a187c3b4876d3ffbe00aaa3d2a54dd1edd6fa9f4"
   }
 }

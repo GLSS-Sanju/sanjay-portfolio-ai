@@ -1,8 +1,8 @@
-# Sanjay G. L. — Developer Portfolio & AI Portfolio Assistant
+# Sanjay G. L. — Developer Portfolio & Mini AI Agent (`sanjay-portfolio-ai`)
 
-A full-stack developer portfolio for **Sanjay G. L.** — Full-Stack Developer, Python Developer, and AI Workflow Engineer, pursuing a Bachelor of Computer Applications (BCA · 3rd Year, 5th Semester, 2024–2027) based in **Shivamogga (Shimoga), Karnataka, India**.
+Full-stack developer portfolio for **Sanjay G. L.** — Full-Stack Developer, Python Developer, and AI Workflow Engineer, pursuing a Bachelor of Computer Applications (BCA · 3rd Year, 5th Semester, 2023–2027) based in **Shivamogga (Shimoga), Karnataka, India**.
 
-Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI agent dataset, **117 projects**, **86 certifications**, **3 internships/traineeships**, and DPDP-aligned cookie consent logging.
+Powered by a hardened Python Flask backend, a built-in mini AI agent with a pure-Python 2-layer MLP neural classifier, a gzip-compressed auto-updating dataset, **117 projects**, **86 certifications**, **3 internships/traineeships**, and DPDP-aligned cookie consent logging.
 
 - **Live Portfolio:** [https://sanjaygl.vercel.app/](https://sanjaygl.vercel.app/)
 - **Live Project Hub:** [https://sanjay-project-hub.vercel.app/](https://sanjay-project-hub.vercel.app/)
@@ -19,10 +19,11 @@ Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI a
   1. **Milano Infotech** — AI, ML & Python Developer Intern (`Aug 2026 – Present`)
   2. **Abeyaantrix Engineering Solutions** — Graduate Trainee, Python with AI and ML (`06/08/2026 – 10/10/2026`)
   3. **Oasis Infobyte (AICTE OIB-SIP)** — Web Development & Designing Intern, Star Performer (`05/02/2026 – 15/03/2026`, ID: `OIB/F1/IP353`)
-- **Compressed Auto-Updating AI Dataset (`agent_dataset/`) & Built-in Neural Network (`backend/neural_agent.py`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (~30.1 KB, **74.7% compressed**, **211 Q&A pairs**) alongside pre-trained compressed weights (`neural_weights.json.gz` for a pure-Python 2-layer MLP). Automatically rebuilds locally when any source file hash changes.
+- **Compressed Auto-Updating Mini Agent Dataset (`agent_dataset/`) & Built-in Neural Network (`backend/neural_agent.py`):** Compiles live JSON/TXT sources into `agent_dataset/sanjay_dataset.json.gz` (`30,012` bytes, **74.7% compressed**, **210 Q&A pairs**) alongside pre-trained compressed weights (`neural_weights.json.gz`, `52,332` bytes for a pure-Python 2-layer MLP). Automatically rebuilds locally when any source file hash changes.
 - **WebP-Only Visual Assets:** All raster assets in `frontend/assets/` use `.webp` format, including the `1200×630` Open Graph preview card (`og-preview.webp`).
 - **Security Hardening:** Debug mode off by default, `X-Frame-Options: DENY`, HSTS (`max-age=63072000; includeSubDomains; preload`), strict CSP (`object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`), Origin/Referer CSRF verification, prompt-injection stripping + secret output filter, spoof-resistant IP rate limiting, Fernet encryption for contact messages, and automated local unit + Playwright E2E tests.
 - **Privacy & DPDP Act 2023 Compliance:** Cookie consent banner logs masked IPv4 (`a.b.c.0`) / hashed IPv6 **only** on explicit **Accept** (nothing on **Decline**), redacts emails/phones in stored chat logs, and enforces automatic 90-day retention purge.
+- **Zero Paid GitHub Features / CI Overhead:** Contains **only** the Portfolio and Mini Agent (no `.github/workflows/`, GitHub Actions, Codespaces, Git LFS, Dependabot, CodeQL, Docker, or Kubernetes sub-activities).
 
 ---
 
@@ -31,12 +32,12 @@ Powered by a hardened Python Flask backend, a gzip-compressed auto-updating AI a
 Only `README.md`, `sitemap.xml`, `vercel.json`, and `.gitignore` live at the project root:
 
 ```text
-portfolio-with-agent/
+sanjay-portfolio-ai/
 ├── .gitignore
 ├── README.md
 ├── sitemap.xml                 # Updated SEO sitemap
 ├── vercel.json                 # Vercel Python routing & security headers
-├── frontend/                   # All frontend files
+├── frontend/                   # Portfolio frontend
 │   ├── index.html              # Main single-page portfolio
 │   ├── projects.html           # 117-project catalog with filters & search
 │   ├── privacy.html            # Privacy policy page (DPDP Act 2023 aligned)
@@ -47,7 +48,7 @@ portfolio-with-agent/
 │   ├── css/                    # Stylesheets
 │   ├── js/                     # Client logic, AI chat, projectsData.js, cookieConsent.js
 │   └── assets/                 # WebP-only images, images.json, Resume (PDF & DOCX)
-├── backend/                    # All backend files
+├── backend/                    # Portfolio & Mini Agent backend
 │   ├── app.py                  # Flask API server, security middleware & AI agent engine
 │   ├── neural_agent.py         # Pure-Python 2-layer MLP intent classifier
 │   ├── api/index.py            # Vercel serverless WSGI entry point
@@ -55,13 +56,6 @@ portfolio-with-agent/
 │   ├── .python-version
 │   ├── .env                    # Local secrets (gitignored — never commit)
 │   └── .env.example            # Example environment variables
-├── tests/                      # Automated security, content & Playwright E2E suites
-│   ├── test_security_and_api.py
-│   └── test_e2e_playwright.py
-├── docker/                     # Docker configuration
-│   ├── Dockerfile
-│   ├── docker-compose.yml
-│   └── .dockerignore
 ├── database/                   # SQLite database
 │   └── portfolio.db
 ├── data/                       # Canonical JSON sources
@@ -69,10 +63,10 @@ portfolio-with-agent/
 │   ├── projects.json
 │   ├── knowledge.json
 │   └── sanjay_ai_dataset.json
-├── agent_dataset/              # Compressed AI agent dataset
+├── agent_dataset/              # Compressed Mini Agent dataset
 │   ├── build_dataset.py        # Auto-builder & SHA-256 freshness checker
-│   ├── sanjay_dataset.json.gz  # Gzip-compressed unified knowledge (~30.1 KB)
-│   ├── neural_weights.json.gz  # Pre-trained compressed MLP weights (~53 KB)
+│   ├── sanjay_dataset.json.gz  # Gzip-compressed unified knowledge (~29.3 KB)
+│   ├── neural_weights.json.gz  # Pre-trained compressed MLP weights (~51.1 KB)
 │   └── dataset_manifest.json   # Source hashes, counts & compression metrics
 ├── sanjay-ai-agent/            # Modular agent profile & system prompt
 │   ├── education.json
@@ -80,7 +74,9 @@ portfolio-with-agent/
 │   ├── projects.json
 │   ├── skills.json
 │   └── system_prompt.txt
-└── k8s/                        # Kubernetes manifests
+└── tests/                      # Local security, content & Playwright E2E suites
+    ├── test_security_and_api.py
+    └── test_e2e_playwright.py
 ```
 
 ---
@@ -88,7 +84,6 @@ portfolio-with-agent/
 ## Running Locally (Windows PowerShell)
 
 ```powershell
-cd portfolio-with-agent
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
@@ -121,7 +116,7 @@ TRAIN_SECRET_HASH=<werkzeug_scrypt_code_hash>
 # DATABASE_URL=mysql+pymysql://user:password@host:3306/db
 ```
 
-## Automated Tests
+## Automated Local Tests
 
 ```powershell
 python -m unittest discover -s tests -p "test_security*.py" -v
@@ -142,22 +137,18 @@ python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().d
 
 ---
 
-## Docker
-
-```powershell
-docker compose -f docker\docker-compose.yml up --build
-```
-
----
-
 ## Deployment (Vercel)
 
-1. Ensure `ENCRYPTION_KEY`, `FLASK_SECRET_KEY`, `TRAIN_OWNER_NAME`, and `TRAIN_SECRET_HASH` are configured in Vercel Environment Variables.
-2. Push changes to your GitHub `main` branch.
-3. Vercel builds from `backend/api/index.py` using `vercel.json` and deploys to **[https://sanjaygl.vercel.app](https://sanjaygl.vercel.app)**.
+1. Keep **GitHub Actions** disabled on your repository (`Settings → Actions → General → Disable actions`).
+2. Ensure `ENCRYPTION_KEY`, `FLASK_SECRET_KEY`, `TRAIN_OWNER_NAME`, and `TRAIN_SECRET_HASH` are configured in Vercel Environment Variables.
+3. Push changes to your repository's `main` branch.
+4. Vercel builds from `backend/api/index.py` using `vercel.json` and deploys to **[https://sanjaygl.vercel.app](https://sanjaygl.vercel.app)**.
 
 ---
 
 <p align="center">
-  <sub>Designed &amp; Engineered by Sanjay G. L. · Built with Flask, Modern Web Standards &amp; AI.</sub>
+  <sub>Designed &amp; Engineered by Sanjay G. L. · Built with Flask, Modern Web Standards &amp; Mini AI Agent.</sub>
 </p>
+#   s a n j a y - p o r t f o l i o - a i  
+ #   s a n j a y - p o r t f o l i o - a i  
+ 

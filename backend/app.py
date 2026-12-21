@@ -581,7 +581,7 @@ def forward_contact_email(name, email, subject, message, phone=""):
 KNOWLEDGE_BASE = {
     "intro": "I am Sanjay G. L., a BCA student (3rd year, 5th semester) based in Shivamogga, Karnataka, India. I am a full-stack AI developer, AI agent engineer, cybersecurity explorer, and Python developer.",
     "education": "I am pursuing a Bachelor of Computer Applications (BCA) degree (3rd Year, 5th Semester, 2024–2027) in Shivamogga, Karnataka, focusing on core subjects: Software Engineering, DBMS, Data Structures & Algorithms, Computer Networks, PHP & MySQL, AI & ML, Cyber Security, and Python.",
-    "skills": "My primary technical stack covers full-stack web development (HTML5, CSS3, JavaScript ES6+, React, Node.js, Electron.js, PHP, Python, Flask, FastAPI, MySQL, PostgreSQL, SQLite), DevOps & Cloud (Docker, Kubernetes, Git, Vercel, Netlify), AI & ML pipelines (TensorFlow, Scikit-learn, YOLOv8, OpenCV), and security tooling (Kali Linux, Wireshark, Nmap).",
+    "skills": "My primary technical stack covers full-stack web development (HTML5, CSS3, JavaScript ES6+, React, Node.js, Electron.js, PHP, Python, Flask, FastAPI, MySQL, PostgreSQL, SQLite), DevOps & Cloud (Docker, Git, Vercel, Netlify), AI & ML pipelines (TensorFlow, Scikit-learn, YOLOv8, OpenCV), and security tooling (Kali Linux, Wireshark, Nmap).",
     "placement_pro_project": "I engineered Placement Pro, a comprehensive full-stack placement portal that streamlines recruitment workflows, student directories, company drives, automated data ingestion, and placement report generation using a FastAPI backend and modern database schemas.",
     "invoiceguard": "InvoiceGuard is an AI-powered invoice anomaly and fraud detector built for hackathon fraud mitigation using Scikit-learn, Pandas, and Flask REST APIs.",
     "sentinelai": "SentinelAI is a cyber threat early-warning intelligence system that placed 6th–7th in a state-level hackathon, featuring multi-agent security threat scanning.",
@@ -597,10 +597,10 @@ KNOWLEDGE_BASE = {
     "who are you": "I am Sanjay G. L.'s personal AI Portfolio Assistant. Sanjay specializes in Full Stack Web Development, AI Agent Engineering, and building AI‑integrated web applications with 86 certifications.",
     "tell me about yourself": "I specialize in Full Stack Web Development, Frontend Engineering, and building AI‑integrated web applications. I actively use AI workflows in my daily development process and have hands‑on experience in database design and management. With 86 certifications — including Microsoft and HackerRank credentials in CSS, JavaScript, Python, and SQL — I have completed corporate workshops and web development internships. I also run PureWeaves, a handmade saree accessories brand, blending entrepreneurship with modern e‑commerce technology.",
     "pureweaves": "PureWeaves is a handmade saree accessories brand founded by Sanjay, blending entrepreneurship with modern e-commerce technology.",
-    "skills": "Sanjay's skills: Python, JavaScript (ES6+), React.js, Node.js, Electron.js, Flask, FastAPI, PHP, HTML5, CSS3, Bootstrap, SQL, MySQL, PostgreSQL, SQLite, C, C++, Java, Docker, Kubernetes, AI/ML, and Cyber Security.",
+    "skills": "Sanjay's skills: Python, JavaScript (ES6+), React.js, Node.js, Electron.js, Flask, FastAPI, PHP, HTML5, CSS3, Bootstrap, SQL, MySQL, PostgreSQL, SQLite, C, C++, Java, Docker, AI/ML, and Cyber Security.",
     "programming languages": "Sanjay works with Python, JavaScript ES6+, C, C++, Java, PHP, and SQL.",
     "future goals": "Sanjay aims to build scalable full-stack products, deploy native AI models like Meluha AI, and launch a Public API platform.",
-    "technologies": "Sanjay's tech stack includes Python, Flask, FastAPI, React, Node.js, Electron.js, JavaScript, HTML5, CSS3, SQL, MySQL, PostgreSQL, SQLite, Docker, Kubernetes, OpenCV, YOLOv8, Git, GitHub, VS Code, Cursor AI, Antigravity, and Vercel.",
+    "technologies": "Sanjay's tech stack includes Python, Flask, FastAPI, React, Node.js, Electron.js, JavaScript, HTML5, CSS3, SQL, MySQL, PostgreSQL, SQLite, Docker, OpenCV, YOLOv8, Git, GitHub, VS Code, Cursor AI, Antigravity, and Vercel.",
     "freelance": "Yes! Sanjay is open to freelance web development, AI workflow integration, and software projects, as well as full-time internships.",
     "contact": "You can contact Sanjay directly via email at sanjaygl2006@gmail.com, call/WhatsApp at +91 8123981877, or connect via LinkedIn, GitHub, Facebook, and Salesforce Trailhead.",
     "from": "Sanjay is from Shivamogga (Shimoga), Karnataka, India.",
@@ -935,9 +935,6 @@ def get_fallback_reply(message, proj_count=117, cert_count=86):
     if "xss" in msg or "cross site scripting" in msg:
         return "<strong>Cross-Site Scripting (XSS)</strong> allows attackers to inject malicious scripts into trusted websites. Prevented via HTML output encoding, Content Security Policy (CSP), and avoiding unescaped innerHTML insertion."
 
-    if "kubernetes" in msg or "k8s" in msg or "cubernative" in msg:
-        return "Sanjay works with <strong>Kubernetes</strong> for container orchestration, cluster scheduling, YAML manifests, and scalable cloud deployments, integrated into projects such as Text-to-Image Studio."
-
     if "docker" in msg or "container" in msg:
         return "Sanjay has intermediate hands-on experience with <strong>Docker</strong>, crafting Dockerfiles, Docker Compose multi-container workflows, and containerized microservices."
 
@@ -974,9 +971,9 @@ def get_fallback_reply(message, proj_count=117, cert_count=86):
         return f"Sanjay has earned {cert_count}+ verified certificates, including OpenAI Academy (Apply AI at Work), Skill India (Cyber Security & Full-Stack), and government civic honors."
 
     if "skill" in msg or "stack" in msg or "tool" in msg:
-        return "Sanjay's core technical stack includes Python, JavaScript, React, Node.js, Electron.js, HTML5/CSS3, SQL (MySQL, PostgreSQL, SQLite), Docker, Kubernetes, Git/GitHub, Cursor AI, and AI agent frameworks."
+        return "Sanjay's core technical stack includes Python, JavaScript, React, Node.js, Electron.js, HTML5/CSS3, SQL (MySQL, PostgreSQL, SQLite), Docker, Git/GitHub, Cursor AI, and AI agent frameworks."
 
-    return "I am Sanjay AI Assistant v3.0, trained on Sanjay's portfolio knowledge. You can ask me anything about his BCA education (3rd Year, 5th Sem) in Shivamogga, internships at Milano Infotech, Abeyaantrix Engineering Solutions & Oasis Infobyte, 117 projects (DataGauge, Sai AI, InvoiceGuard, SentinelAI, PureWeaves, Placement Pro, Meluha AI), or technical topics like Python, Docker, Kubernetes, Electron.js, Node.js, and Cyber Security!"
+    return "I am Sanjay AI Assistant v3.0, trained on Sanjay's portfolio knowledge. You can ask me anything about his BCA education (3rd Year, 5th Sem) in Shivamogga, internships at Milano Infotech, Abeyaantrix Engineering Solutions & Oasis Infobyte, 117 projects (DataGauge, Sai AI, InvoiceGuard, SentinelAI, PureWeaves, Placement Pro, Meluha AI), or technical topics like Python, Docker, Electron.js, Node.js, and Cyber Security!"
 
 # ----------------- FLASK ROUTING -----------------
 # is_safe_path is defined at module top (line 25)
@@ -1415,7 +1412,7 @@ def get_about():
         "skills": [
             "HTML5", "CSS3", "JavaScript", "React", "Node.js", "Electron.js", "Python", "SQL", "SQLite", "MySQL",
             "Artificial Intelligence", "Machine Learning", "FastAPI", "Flask",
-            "Git", "GitHub", "VS Code", "Cursor AI", "Postman", "Docker", "Kubernetes", "Kali Linux"
+            "Git", "GitHub", "VS Code", "Cursor AI", "Postman", "Docker", "Kali Linux"
         ],
         "total_projects": proj_count,
         "total_certificates": cert_count,
@@ -1680,7 +1677,7 @@ def old_chat():
 @app.route("/health", methods=["GET"])
 @app.route("/api/health", methods=["GET"])
 def health_check():
-    """Health check endpoint for Docker and Kubernetes liveness/readiness probes."""
+    """Health check endpoint for deployment liveness/readiness probes."""
     return jsonify({
         "status": "healthy",
         "service": "sanjay-aios-portfolio",

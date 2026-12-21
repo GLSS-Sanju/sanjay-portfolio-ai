@@ -423,8 +423,8 @@ document.addEventListener('DOMContentLoaded', () => {
       answer: "Sanjay is currently an AI, ML & Python Developer Intern at Milano Infotech (Aug 2026 – Present), completed a Graduate Trainee programme at Abeyaantrix Engineering Solutions (06/08/2026 – 10/10/2026), and earned Star Performer at Oasis Infobyte (AICTE OIB-SIP, 05/02/2026 – 15/03/2026)."
     },
     {
-      keys: ['skills', 'tech', 'stack', 'languages', 'tools', 'docker', 'kubernetes', 'electron', 'node'],
-      answer: "Core skills: Python, JavaScript, React, Node.js, Electron.js, HTML5/CSS3, SQL, MySQL, PostgreSQL, SQLite, Docker, Kubernetes, Cyber Security, Git, VS Code, Cursor AI, and Vercel."
+      keys: ['skills', 'tech', 'stack', 'languages', 'tools', 'docker', 'electron', 'node'],
+      answer: "Core skills: Python, JavaScript, React, Node.js, Electron.js, HTML5/CSS3, SQL, MySQL, PostgreSQL, SQLite, Docker, Cyber Security, Git, VS Code, Cursor AI, and Vercel."
     },
     {
       keys: ['projects', 'portfolio', 'built', 'work'],
