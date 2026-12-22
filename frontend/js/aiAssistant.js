@@ -7,6 +7,10 @@
 (function () {
   'use strict';
 
+  const apiFetch = (path, options) => (
+    typeof window.sanjayApiFetch === 'function' ? window.sanjayApiFetch(path, options) : fetch(path, options)
+  );
+
   let knowledgeData = null;
   let isOpen = false;
   let isThinking = false;
@@ -514,7 +518,7 @@
       return;
     }
     try {
-      const resFallback = await fetch('knowledge.json');
+      const resFallback = await apiFetch('/knowledge.json');
       if (resFallback.ok) {
         knowledgeData = await resFallback.json();
       }
@@ -817,7 +821,7 @@
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 6000);
 
-      const res = await fetch('/api/agent', {
+      const res = await apiFetch('/api/agent', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

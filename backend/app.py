@@ -795,7 +795,7 @@ def load_trained_knowledge():
             print(f"Error indexing knowledge.json: {e}")
 
     # 2. Verified Identity & Bio
-    ident_path = os.path.join(base_path, 'data', 'identity.json')
+    ident_path = os.path.join(DATA_DIR, 'identity.json')
     if os.path.exists(ident_path):
         try:
             with open(ident_path, 'r', encoding='utf-8') as f:
@@ -1032,7 +1032,7 @@ def enforce_https_and_track_visit():
         print(f"before_request error: {err}")
 
 def _allowed_origins():
-    base = {'https://sanjaygl.vercel.app'}
+    base = {'https://sanjaygl.vercel.app', 'https://sanjaygl-backend.vercel.app'}
     extra = os.environ.get('ALLOWED_ORIGINS', '')
     for o in extra.split(','):
         o = o.strip().rstrip('/')
@@ -1068,7 +1068,7 @@ def add_security_headers(response):
         "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; "
         "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com data:; "
         "img-src 'self' data: https: blob:; "
-        "connect-src 'self' https://api.web3forms.com https://formsubmit.co; "
+        "connect-src 'self' https://sanjaygl-backend.vercel.app https://api.web3forms.com https://formsubmit.co; "
         "object-src 'none'; "
         "base-uri 'none'; "
         "frame-ancestors 'none';"

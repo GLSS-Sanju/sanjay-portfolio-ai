@@ -6,6 +6,9 @@
    ========================================================= */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const apiFetch = (path, options) => (
+    typeof window.sanjayApiFetch === 'function' ? window.sanjayApiFetch(path, options) : fetch(path, options)
+  );
 
   /* ---------- 1. Loading Screen ---------- */
   const loader = document.getElementById('loader');
@@ -326,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       try {
-        const response = await fetch('/api/contact', {
+        const response = await apiFetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -375,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const userEmail = emailInput ? emailInput.value : '';
 
       try {
-        const response = await fetch('/api/contact', {
+        const response = await apiFetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -548,7 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     chatBody.scrollTop = chatBody.scrollHeight;
 
     try {
-      const response = await fetch('/api/agent', {
+      const response = await apiFetch('/api/agent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: val })

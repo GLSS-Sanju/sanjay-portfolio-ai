@@ -48,7 +48,8 @@
     document.cookie = `${KEY}=${choice}; path=/; max-age=${60 * 60 * 24 * 180}; SameSite=Lax`;
     banner.remove();
     if (choice === 'accepted') {
-      fetch('/api/consent', {
+      const apiFetch = typeof window.sanjayApiFetch === 'function' ? window.sanjayApiFetch : fetch;
+      apiFetch('/api/consent', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
