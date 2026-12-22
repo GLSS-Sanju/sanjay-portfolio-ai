@@ -573,8 +573,7 @@ def forward_contact_email(name, email, subject, message, phone=""):
         return True
 
     print(f"[CONTACT FORM] FormSubmit result: {resp}")
-    # Default to True when message stored locally in database to confirm receipt to user
-    return True
+    return False
 
 
 # Predefined fallback rules

@@ -328,25 +328,87 @@ document.addEventListener('DOMContentLoaded', () => {
         message: formData.get('message') || ''
       };
 
-      try {
-        const response = await apiFetch('/api/contact', {
+      const sendViaFormSubmit = async () => {
+        const fsRes = await fetch('https://formsubmit.co/ajax/sanjaygl2006@gmail.com', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            name: payload.name,
+            email: payload.email,
+            _replyto: payload.email,
+            _subject: `[Portfolio Direct Message] ${payload.subject} from ${payload.name}`,
+            message: payload.message,
+            _template: 'table',
+            _captcha: 'false'
+          })
         });
+        const fsType = fsRes.headers.get('content-type') || '';
+        const fsData = fsType.includes('application/json') ? await fsRes.json() : {};
+        return fsRes.ok && (fsData.success === true || fsData.success === 'true');
+      };
 
-        const data = await response.json();
+      const parseJsonSafe = async (res) => {
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) return null;
+        try {
+          return await res.json();
+        } catch (_) {
+          return null;
+        }
+      };
 
-        if (response.ok && data.status === 'success') {
-          contactMsg.textContent = data.message || '✓ Message sent successfully! Sanjay will get back to you shortly.';
-          contactMsg.className = 'form-msg show ok';
-          contactForm.reset();
-        } else {
-          contactMsg.textContent = '✕ ' + (data.message || data.error || 'Failed to send message. Please try again.');
-          contactMsg.className = 'form-msg show err';
+      try {
+        let shouldFallback = false;
+        let serverMessage = '';
+
+        try {
+          const response = await apiFetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await parseJsonSafe(response);
+
+          if (response.ok && data && data.status === 'success') {
+            contactMsg.textContent = '✓ ' + (data.message || 'Message sent successfully! Sanjay will get back to you shortly.');
+            contactMsg.className = 'form-msg show ok';
+            contactForm.reset();
+            return;
+          }
+
+          // Respect server-side validation and rate limits without bypassing them
+          if ((response.status === 400 || response.status === 403 || response.status === 429) && data) {
+            contactMsg.textContent = '✕ ' + (data.message || data.error || 'Please check your message and try again.');
+            contactMsg.className = 'form-msg show err';
+            return;
+          }
+
+          if (data && data.status === 'partial') {
+            shouldFallback = true;
+            serverMessage = data.message || '';
+          } else {
+            shouldFallback = true;
+          }
+        } catch (_) {
+          shouldFallback = true;
+        }
+
+        if (shouldFallback) {
+          const delivered = await sendViaFormSubmit();
+          if (delivered) {
+            contactMsg.textContent = '✓ Message sent successfully to sanjaygl2006@gmail.com! Sanjay will get back to you shortly.';
+            contactMsg.className = 'form-msg show ok';
+            contactForm.reset();
+          } else {
+            contactMsg.textContent = '✕ ' + (serverMessage || 'Unable to send message right now. Please email directly at sanjaygl2006@gmail.com.');
+            contactMsg.className = 'form-msg show err';
+          }
         }
       } catch (err) {
-        contactMsg.textContent = '✕ Network error. Please email directly at sanjaygl3006@gmail.com.';
+        contactMsg.textContent = '✕ Network error. Please email directly at sanjaygl2006@gmail.com.';
         contactMsg.className = 'form-msg show err';
       } finally {
         submitBtn.innerHTML = originalHTML;
@@ -389,8 +451,11 @@ document.addEventListener('DOMContentLoaded', () => {
           })
         });
 
-        const data = await response.json();
-        resumeMsg.textContent = data.status === 'success' ? '✓ Resume request delivered! Thank you.' : '✓ Request logged. You can also download directly above.';
+        const ct = response.headers.get('content-type') || '';
+        const data = ct.includes('application/json') ? await response.json() : null;
+        resumeMsg.textContent = (response.ok && data && data.status === 'success')
+          ? '✓ Resume request delivered! Thank you.'
+          : '✓ Request logged. You can also download directly above.';
         resumeMsg.className = 'form-msg show ok';
         resumeForm.reset();
       } catch (err) {
